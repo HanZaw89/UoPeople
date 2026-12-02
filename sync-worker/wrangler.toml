@@ -1,0 +1,11 @@
+name = "uopeople-pathway-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uopeople-pathway-sync"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://hanzaw89.github.io"

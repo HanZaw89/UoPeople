@@ -309,12 +309,12 @@
     <div class="headerRight">
       <div class="syncbadge ok" id="syncBadge">Synced</div>
       <div class="lastsaved" id="lastSaved">Not saved yet</div>
-      <div class="lastsaved" id="syncModeLabel">GitHub sync: off (this browser only)</div>
+      <div class="lastsaved" id="syncModeLabel">Auto sync: off (this browser only)</div>
       <div class="headerBtns">
         <button class="iconbtn" id="themeToggleBtn">Light mode</button>
         <button class="iconbtn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button class="iconbtn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
-        <button class="iconbtn" id="syncSettingsBtn" title="Set up cross-device sync">Sync setup</button>
+        <button class="iconbtn" id="syncSettingsBtn" title="Set up automatic cross-device sync">Sync setup</button>
         <button class="iconbtn" id="exportBtn">Export</button>
         <button class="iconbtn" id="importBtn">Import</button>
       </div>
@@ -554,39 +554,27 @@
     <div class="modal-card" style="max-width:480px;">
       <h3>Cross-device sync</h3>
       <p>
-        This site is static (GitHub Pages), so it has no server of its own to store your progress —
-        by default your data is saved only in this browser's local storage, which is why it doesn't
-        follow you when you switch browsers or devices. Connecting a private GitHub Gist gives it a
-        real place to sync through. Use the <b>same Token</b> and <b>same Gist ID</b> on every browser/device
-        you use this dashboard on.
+        Your progress is saved in this browser and synced to your Cloudflare Worker. Create a sync
+        link once, then open it on your other devices. The link is the only thing that grants access:
+        anyone who has it can read or change this data. Do not store sensitive information here.
       </p>
       <div style="margin-bottom:14px;">
-        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">
-          GitHub Personal Access Token (fine-grained, "Gists: Read and write" only)
+        <label for="syncEndpointInput" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">
+          Sync service URL (set up once on the first device)
         </label>
-        <input type="password" id="syncTokenInput" class="sophia-input" style="width:100%; padding:9px 12px;" placeholder="github_pat_...">
-      </div>
-      <div style="margin-bottom:8px;">
-        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">
-          Gist ID (leave blank the first time — one will be created for you)
-        </label>
-        <input type="text" id="syncGistIdInput" class="sophia-input" style="width:100%; padding:9px 12px;" placeholder="e.g. 8f1c2a9b3e...">
+        <input type="url" id="syncEndpointInput" class="sophia-input" style="width:100%; padding:9px 12px;" placeholder="https://your-worker.your-subdomain.workers.dev">
       </div>
       <p id="syncStatusText" style="font-size:12px; margin-bottom:14px;"></p>
-      <details style="margin-bottom:16px;">
-        <summary style="cursor:pointer; font-size:12px; color:var(--text-soft);">How do I get a token?</summary>
-        <p style="font-size:12px; margin-top:8px; margin-bottom:0;">
-          On GitHub: Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token.
-          Under "Permissions" &rarr; "Account permissions", set <b>Gists</b> to <b>Read and write</b>. No repository access is needed.
-          Copy the token (starts with <code>github_pat_</code>) and paste it above. It's stored only in this browser's
-          local storage and sent directly from your browser to GitHub's API — never anywhere else.
-        </p>
-      </details>
+      <div id="syncLinkWrap" style="display:none; margin-bottom:16px;">
+        <label for="syncLinkOutput" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">Your device sync link</label>
+        <input type="text" id="syncLinkOutput" readonly class="sophia-input" style="width:100%; padding:9px 12px;">
+        <button class="modal-btn secondary" id="copySyncLinkBtn" style="margin-top:8px;">Copy link</button>
+      </div>
       <div class="modal-actions" style="justify-content:space-between;">
         <button class="modal-btn danger" id="syncDisconnectBtn">Disconnect</button>
         <div style="display:flex; gap:10px;">
           <button class="modal-btn secondary" id="syncCancelBtn">Cancel</button>
-          <button class="modal-btn primary" id="syncConnectBtn">Save &amp; connect</button>
+          <button class="modal-btn primary" id="syncConnectBtn">Create sync link</button>
         </div>
       </div>
     </div>
@@ -1014,80 +1002,97 @@ let saveTimer = null;
 let saveAttemptToken = 0;
 let remoteDefaults = null;
 
-// ---- Cross-device sync via a private GitHub Gist ----------------------------------
-// GitHub Pages is static hosting with no server of its own, so plain localStorage
-// never leaves the browser it was written in. A private Gist gives the page a real,
-// account-owned place to read/write JSON from, so progress follows you across
-// browsers and devices as long as the same token + Gist ID are used everywhere.
-const GIST_SYNC_KEY = "pathway-gist-sync-config-v1";
-const GIST_FILENAME = "pathway-tracker-state.json";
+// ---- Anonymous cross-device sync ---------------------------------------------------
+const SYNC_CONFIG_KEY = "pathway-cloud-sync-config-v1";
+const LEGACY_GIST_SYNC_KEY = "pathway-gist-sync-config-v1";
+const SYNC_POLL_INTERVAL = 3000;
+let SYNC_REMOTE_REVISION = null;
+let SYNC_REQUEST_ACTIVE = false;
+let STATE_DIRTY = false;
 
 function getSyncConfig(){
   try{
-    const raw = localStorage.getItem(GIST_SYNC_KEY);
+    const raw = localStorage.getItem(SYNC_CONFIG_KEY);
     if(!raw) return null;
     const cfg = JSON.parse(raw);
-    if(cfg && cfg.token && cfg.gistId) return cfg;
+    if(cfg && cfg.endpoint && cfg.id) return cfg;
     return null;
   }catch(e){ return null; }
 }
+function getLegacySyncConfig(){
+  try{
+    const raw = localStorage.getItem(LEGACY_GIST_SYNC_KEY);
+    if(!raw) return null;
+    const cfg = JSON.parse(raw);
+    return cfg && cfg.token && cfg.gistId ? cfg : null;
+  }catch(e){
+    console.warn("The old GitHub sync configuration could not be read:", e);
+    return null;
+  }
+}
 function setSyncConfig(cfg){
-  if(cfg) localStorage.setItem(GIST_SYNC_KEY, JSON.stringify(cfg));
-  else localStorage.removeItem(GIST_SYNC_KEY);
+  if(cfg) localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+  else localStorage.removeItem(SYNC_CONFIG_KEY);
 }
 
-async function gistFetchContent(cfg){
-  const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
-    headers: { "Authorization": `token ${cfg.token}`, "Accept": "application/vnd.github+json" }
+function normalizedSyncEndpoint(value){
+  const endpoint = new URL(value.trim());
+  if(endpoint.protocol !== "https:") throw new Error("The sync service URL must use HTTPS.");
+  return endpoint.href.replace(/\/+$/, "");
+}
+
+function syncStateUrl(cfg){
+  return cfg.endpoint + "/state/" + encodeURIComponent(cfg.id);
+}
+
+async function fetchCloudState(cfg){
+  const response = await fetch(syncStateUrl(cfg), { cache: "no-store" });
+  if(response.status === 404) return null;
+  if(!response.ok) throw new Error("Cloud sync read failed (HTTP " + response.status + ").");
+  return await response.json();
+}
+
+async function fetchLegacyGistContent(cfg){
+  const response = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+    headers: { "Authorization": `token ${cfg.token}`, "Accept": "application/vnd.github+json" },
+    cache: "no-store"
   });
-  if(!res.ok) throw new Error("Gist read failed (HTTP " + res.status + ")");
-  const data = await res.json();
-  const file = data.files && data.files[GIST_FILENAME];
-  if(!file) throw new Error("This gist has no " + GIST_FILENAME + " file yet");
+  if(!response.ok) throw new Error("Old Gist read failed (HTTP " + response.status + ").");
+  const data = await response.json();
+  const file = data.files && data.files["pathway-tracker-state.json"];
+  if(!file) throw new Error("The old Gist does not contain pathway-tracker-state.json.");
   if(file.truncated && file.raw_url){
-    const rawRes = await fetch(file.raw_url);
-    return await rawRes.text();
+    const rawResponse = await fetch(file.raw_url, {
+      headers: { "Authorization": `token ${cfg.token}` },
+      cache: "no-store"
+    });
+    if(!rawResponse.ok) throw new Error("Old Gist download failed (HTTP " + rawResponse.status + ").");
+    return await rawResponse.text();
   }
   return file.content;
 }
 
-async function gistCreate(cfg, payload){
-  const res = await fetch("https://api.github.com/gists", {
-    method: "POST",
-    headers: {
-      "Authorization": `token ${cfg.token}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      description: "UoPeople Learning Pathway — dashboard sync data (private)",
-      public: false,
-      files: { [GIST_FILENAME]: { content: payload } }
-    })
+async function writeCloudState(cfg, payload, expectedRevision){
+  const response = await fetch(syncStateUrl(cfg), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ payload, expectedRevision })
   });
-  if(!res.ok) throw new Error("Gist create failed (HTTP " + res.status + ")");
-  const data = await res.json();
-  return data.id;
-}
-
-async function gistUpdate(cfg, payload){
-  const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
-    method: "PATCH",
-    headers: {
-      "Authorization": `token ${cfg.token}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ files: { [GIST_FILENAME]: { content: payload } } })
-  });
-  if(!res.ok) throw new Error("Gist update failed (HTTP " + res.status + ")");
+  const result = await response.json();
+  if(response.status === 409){
+    const conflict = new Error("Sync conflict");
+    conflict.remote = result.current || null;
+    throw conflict;
+  }
+  if(!response.ok) throw new Error(result.error || "Cloud sync write failed (HTTP " + response.status + ").");
+  return result;
 }
 
 function updateSyncModeLabel(){
   const el = document.getElementById("syncModeLabel");
   if(!el) return;
   const cfg = getSyncConfig();
-  el.textContent = cfg ? "GitHub sync: on" : "GitHub sync: off (this browser only)";
+  el.textContent = cfg ? "Auto sync: on" : "Auto sync: off (this browser only)";
 }
 
 function ensureStateShape(){
@@ -1158,12 +1163,46 @@ function escapeHtml(str){
   return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-let GIST_SYNC_ACTIVE = false;
-let GIST_SYNC_LAST_ERROR = null;
+let CLOUD_SYNC_LAST_ERROR = null;
+
+function readSyncLinkFromUrl(){
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const id = fragment.get("sync");
+  const endpoint = fragment.get("api");
+  if(id && endpoint){
+    try{
+      if(!/^[A-Za-z0-9_-]{43}$/.test(id)) throw new Error("The sync link contains an invalid key.");
+      setSyncConfig({ endpoint: normalizedSyncEndpoint(endpoint), id });
+      history.replaceState(null, "", location.pathname + location.search);
+    }catch(e){
+      CLOUD_SYNC_LAST_ERROR = e.message || String(e);
+      console.warn("The sync link could not be opened:", e);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }
+}
+
+function removeLegacySyncConfig(){
+  try{
+    localStorage.removeItem(LEGACY_GIST_SYNC_KEY);
+  }catch(e){
+    console.warn("Could not remove the old GitHub sync token from this browser:", e);
+  }
+}
+
+function applyCloudState(remote){
+  const payload = remote.payload || {};
+  STATE = mergeStateWithDefaults(payload.state || payload, payload.defaults || remoteDefaults || getDefaultState());
+  ensureStateShape();
+  normalizeChoiceSelections();
+  SYNC_REMOTE_REVISION = remote.revision;
+  CLOUD_SYNC_LAST_ERROR = null;
+  applyTheme();
+  renderAll();
+}
 
 async function loadState(){
-  // 1) Local cache first (window.storage in the Claude artifact preview, else
-  //    this browser's localStorage) so there's always something to show immediately.
+  readSyncLinkFromUrl();
   try{
     if(window.storage && window.storage.get){
       const res = await window.storage.get(STORAGE_KEY, false);
@@ -1180,7 +1219,9 @@ async function loadState(){
         STATE = mergeStateWithDefaults(localState, localPayload.defaults || remoteDefaults || getDefaultState());
       }
     }
-  }catch(e){ /* fallback to initial */ }
+  }catch(e){
+    console.warn("Local progress could not be loaded; starting from the default state:", e);
+  }
 
   try{
     const remoteRes = await fetch(REMOTE_STATE_URL, { cache: "no-store" });
@@ -1196,26 +1237,39 @@ async function loadState(){
       }
     }
   }catch(e){
+    console.warn("Shared default data could not be loaded; using bundled defaults:", e);
   }
 
-  // 2) If cross-device sync is set up, the Gist is the source of truth — it's the
-  //    one place every browser/device reads from and writes to, so it wins over
-  //    whatever this particular browser had cached locally.
+  const legacyCfg = getLegacySyncConfig();
+  if(legacyCfg && !getSyncConfig()){
+    try{
+      const parsed = JSON.parse(await fetchLegacyGistContent(legacyCfg));
+      const persistedState = parsed.state || parsed;
+      STATE = mergeStateWithDefaults(persistedState, parsed.defaults || remoteDefaults || getDefaultState());
+      ensureStateShape();
+      normalizeChoiceSelections();
+      const localPayload = JSON.stringify({ defaults: parsed.defaults || remoteDefaults || getDefaultState(), state: STATE });
+      if(window.storage && window.storage.set){
+        await window.storage.set(STORAGE_KEY, localPayload);
+      } else {
+        localStorage.setItem(STORAGE_KEY, localPayload);
+      }
+    }catch(e){
+      CLOUD_SYNC_LAST_ERROR = "The old GitHub sync could not be imported: " + (e.message || String(e));
+      console.warn(CLOUD_SYNC_LAST_ERROR, e);
+    }
+  }
+  removeLegacySyncConfig();
+
   const cfg = getSyncConfig();
   if(cfg){
     try{
-      const remoteText = await gistFetchContent(cfg);
-      if(remoteText){
-        const parsed = JSON.parse(remoteText);
-        const persistedState = parsed.state || parsed;
-        STATE = mergeStateWithDefaults(persistedState, parsed.defaults || remoteDefaults || getDefaultState());
-      }
-      GIST_SYNC_ACTIVE = true;
-      GIST_SYNC_LAST_ERROR = null;
+      const remote = await fetchCloudState(cfg);
+      if(!remote) throw new Error("The shared sync data was not found. Use the original sync link or disconnect.");
+      applyCloudState(remote);
     }catch(e){
-      console.warn("Gist sync read failed, using local cache instead:", e);
-      GIST_SYNC_ACTIVE = false;
-      GIST_SYNC_LAST_ERROR = e.message || String(e);
+      console.warn("Cloud sync read failed; using this browser's local copy:", e);
+      CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     }
   }
 
@@ -1225,59 +1279,99 @@ async function loadState(){
 function setSyncBadge(mode){
   const el = document.getElementById("syncBadge");
   if(mode==="saving"){ el.className="syncbadge saving"; el.textContent="Saving..."; }
-  else if(mode==="err"){ el.className="syncbadge err"; el.textContent="Save failed - retrying"; }
-  else { el.className="syncbadge ok"; el.textContent="Synced";
+  else if(mode==="err"){ el.className="syncbadge err"; el.textContent="Sync issue"; }
+  else { el.className="syncbadge ok"; el.textContent=getSyncConfig() ? "Synced" : "Saved locally";
     document.getElementById("lastSaved").textContent = "Last saved " + new Date().toLocaleTimeString();
   }
 }
 
 function queueSave(){
   clearTimeout(saveTimer);
+  STATE_DIRTY = true;
+  const myToken = ++saveAttemptToken;
   // record to history before saving (if different)
   pushSnapshotIfDifferent();
   setSyncBadge("saving");
-  saveTimer = setTimeout(()=>attemptSave(4), 500);
+  saveTimer = setTimeout(()=>{
+    saveTimer = null;
+    attemptSave(4, myToken);
+  }, 500);
 }
 
-async function attemptSave(retriesLeft){
-  const myToken = ++saveAttemptToken;
-  const payload = JSON.stringify({
+async function attemptSave(retriesLeft, myToken){
+  if(myToken !== saveAttemptToken) return;
+  if(SYNC_REQUEST_ACTIVE){
+    setTimeout(()=>attemptSave(retriesLeft, myToken), 250);
+    return;
+  }
+  const payload = {
     defaults: remoteDefaults || getDefaultState(),
-    state: STATE
-  });
+    state: cloneState(STATE)
+  };
+  SYNC_REQUEST_ACTIVE = true;
   try{
     if(window.storage && window.storage.set){
-      await window.storage.set(STORAGE_KEY, payload);
+      await window.storage.set(STORAGE_KEY, JSON.stringify(payload));
     } else {
-      localStorage.setItem(STORAGE_KEY, payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     }
-    // Note: pathway-state.json is only ever read (it seeds shared defaults on first load).
-    // GitHub Pages is static hosting with no write endpoint, so we never attempt to write
-    // back to it — that request could never succeed and previously just failed silently
-    // on every single save.
-
-    // If cross-device sync is configured, push the same payload up to the Gist so
-    // other browsers/devices see it. This is what actually makes progress follow
-    // you around — the local save above only ever covers this one browser.
     const cfg = getSyncConfig();
     if(cfg){
-      await gistUpdate(cfg, payload);
-      GIST_SYNC_ACTIVE = true;
-      GIST_SYNC_LAST_ERROR = null;
+      let result;
+      try{
+        result = await writeCloudState(cfg, payload, SYNC_REMOTE_REVISION);
+      }catch(error){
+        if(!error.remote) throw error;
+        const mergedState = deepMerge(error.remote.payload.state || error.remote.payload, cloneState(STATE));
+        const mergedPayload = {
+          defaults: error.remote.payload.defaults || payload.defaults,
+          state: mergeStateWithDefaults(mergedState, error.remote.payload.defaults || payload.defaults)
+        };
+        STATE = mergedPayload.state;
+        ensureStateShape();
+        normalizeChoiceSelections();
+        renderAll();
+        result = await writeCloudState(cfg, mergedPayload, error.remote.revision);
+      }
+      SYNC_REMOTE_REVISION = result.revision;
+      CLOUD_SYNC_LAST_ERROR = null;
     }
 
     if(myToken !== saveAttemptToken) return;
+    STATE_DIRTY = false;
     setSyncBadge("ok");
   }catch(e){
     console.warn("Save failed:", e);
-    GIST_SYNC_LAST_ERROR = e.message || String(e);
+    CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     if(myToken !== saveAttemptToken) return;
     if(retriesLeft > 0){
-      setTimeout(()=>attemptSave(retriesLeft-1), 1500 + Math.random()*1000);
+      setTimeout(()=>attemptSave(retriesLeft-1, myToken), 1500 + Math.random()*1000);
     } else {
       setSyncBadge("err");
-      setTimeout(()=>attemptSave(2), 8000);
+      setTimeout(()=>attemptSave(2, myToken), 8000);
     }
+  }finally{
+    SYNC_REQUEST_ACTIVE = false;
+  }
+}
+
+async function syncRemoteState(){
+  const cfg = getSyncConfig();
+  if(!cfg || SYNC_REQUEST_ACTIVE || STATE_DIRTY || saveTimer) return;
+  SYNC_REQUEST_ACTIVE = true;
+  try{
+    const remote = await fetchCloudState(cfg);
+    if(!remote) throw new Error("The shared sync data was not found.");
+    if(SYNC_REMOTE_REVISION === null || remote.revision > SYNC_REMOTE_REVISION){
+      applyCloudState(remote);
+      setSyncBadge("ok");
+    }
+  }catch(e){
+    CLOUD_SYNC_LAST_ERROR = e.message || String(e);
+    console.warn("Automatic cloud sync failed:", e);
+    setSyncBadge("err");
+  }finally{
+    SYNC_REQUEST_ACTIVE = false;
   }
 }
 
@@ -2845,20 +2939,32 @@ function renderAll(){
 // ---- Sync settings modal wiring ----------------------------------------------------
 function openSyncModal(){
   const cfg = getSyncConfig();
-  document.getElementById("syncTokenInput").value = cfg ? cfg.token : "";
-  document.getElementById("syncGistIdInput").value = cfg ? cfg.gistId : "";
+  document.getElementById("syncEndpointInput").value = cfg ? cfg.endpoint : "";
   const statusEl = document.getElementById("syncStatusText");
-  if(cfg && GIST_SYNC_ACTIVE){
-    statusEl.style.color = "var(--teal)";
-    statusEl.textContent = "Connected — gist " + cfg.gistId + " is syncing.";
-  } else if(cfg && GIST_SYNC_LAST_ERROR){
-    statusEl.style.color = "var(--danger)";
-    statusEl.textContent = "Saved credentials, but the last sync failed: " + GIST_SYNC_LAST_ERROR;
+  const linkWrap = document.getElementById("syncLinkWrap");
+  const connectBtn = document.getElementById("syncConnectBtn");
+  if(cfg){
+    statusEl.style.color = CLOUD_SYNC_LAST_ERROR ? "var(--danger)" : "var(--teal)";
+    statusEl.textContent = CLOUD_SYNC_LAST_ERROR
+      ? "Cloud sync issue: " + CLOUD_SYNC_LAST_ERROR + ". This browser still has its local copy."
+      : "Connected. Changes sync automatically every few seconds.";
+    linkWrap.style.display = "block";
+    document.getElementById("syncLinkOutput").value = makeSyncLink(cfg);
+    connectBtn.disabled = true;
+    connectBtn.textContent = "Already connected";
   } else {
-    statusEl.style.color = "var(--text-soft)";
-    statusEl.textContent = "Not connected — progress is only saved in this browser.";
+    statusEl.style.color = cfg ? "var(--danger)" : "var(--text-soft)";
+    statusEl.textContent = CLOUD_SYNC_LAST_ERROR || "Not connected — progress is saved only in this browser.";
+    linkWrap.style.display = "none";
+    connectBtn.disabled = false;
+    connectBtn.textContent = "Create sync link";
   }
   document.getElementById("syncModalOverlay").style.display = "flex";
+}
+function makeSyncLink(cfg){
+  const link = new URL(location.href);
+  link.hash = new URLSearchParams({ sync: cfg.id, api: cfg.endpoint }).toString();
+  return link.href;
 }
 function closeSyncModal(){
   document.getElementById("syncModalOverlay").style.display = "none";
@@ -2868,60 +2974,60 @@ document.getElementById("syncCancelBtn").addEventListener("click", closeSyncModa
 
 document.getElementById("syncDisconnectBtn").addEventListener("click", ()=>{
   setSyncConfig(null);
-  GIST_SYNC_ACTIVE = false;
-  GIST_SYNC_LAST_ERROR = null;
+  SYNC_REMOTE_REVISION = null;
+  CLOUD_SYNC_LAST_ERROR = null;
   updateSyncModeLabel();
+  setSyncBadge("ok");
   closeSyncModal();
-  showAlert("Disconnected", "GitHub sync is off. This browser will keep saving locally only.");
+  showAlert("Disconnected", "Automatic sync is off. This browser will keep saving locally.");
 });
 
 document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
-  const token = document.getElementById("syncTokenInput").value.trim();
-  let gistId = document.getElementById("syncGistIdInput").value.trim();
+  const endpointInput = document.getElementById("syncEndpointInput").value;
   const statusEl = document.getElementById("syncStatusText");
-  if(!token){
-    statusEl.style.color = "var(--danger)";
-    statusEl.textContent = "Paste a GitHub token first.";
-    return;
-  }
   statusEl.style.color = "var(--text-soft)";
-  statusEl.textContent = "Connecting...";
-  const cfg = { token, gistId };
+  statusEl.textContent = "Creating your sync link...";
   try{
-    if(!gistId){
-      // First time: create a fresh private gist seeded with what's currently on screen.
-      const payload = JSON.stringify({ defaults: remoteDefaults || getDefaultState(), state: STATE });
-      gistId = await gistCreate(cfg, payload);
-      cfg.gistId = gistId;
-      document.getElementById("syncGistIdInput").value = gistId;
-      setSyncConfig(cfg);
-      GIST_SYNC_ACTIVE = true;
-      GIST_SYNC_LAST_ERROR = null;
-      statusEl.style.color = "var(--teal)";
-      statusEl.textContent = "Connected — created gist " + gistId + ". Enter this same token and Gist ID on your other browsers/devices to sync them too.";
-    } else {
-      // Reconnecting to an existing gist: pull its data in as the current state.
-      const remoteText = await gistFetchContent(cfg);
-      const parsed = JSON.parse(remoteText);
-      const persistedState = parsed.state || parsed;
-      STATE = mergeStateWithDefaults(persistedState, parsed.defaults || remoteDefaults || getDefaultState());
-      ensureStateShape();
-      normalizeChoiceSelections();
-      setSyncConfig(cfg);
-      GIST_SYNC_ACTIVE = true;
-      GIST_SYNC_LAST_ERROR = null;
-      applyTheme();
-      renderAll();
-      statusEl.style.color = "var(--teal)";
-      statusEl.textContent = "Connected — pulled in progress from gist " + gistId + ".";
-    }
+    if(getSyncConfig()) throw new Error("Disconnect the current sync link before creating a new one.");
+    const cfg = {
+      endpoint: normalizedSyncEndpoint(endpointInput),
+      id: randomSyncId()
+    };
+    const payload = { defaults: remoteDefaults || getDefaultState(), state: cloneState(STATE) };
+    const result = await writeCloudState(cfg, payload, null);
+    SYNC_REMOTE_REVISION = result.revision;
+    setSyncConfig(cfg);
+    CLOUD_SYNC_LAST_ERROR = null;
+    STATE_DIRTY = false;
     updateSyncModeLabel();
+    setSyncBadge("ok");
+    document.getElementById("syncLinkOutput").value = makeSyncLink(cfg);
+    document.getElementById("syncLinkWrap").style.display = "block";
+    document.getElementById("syncConnectBtn").disabled = true;
+    document.getElementById("syncConnectBtn").textContent = "Already connected";
+    statusEl.style.color = "var(--teal)";
+    statusEl.textContent = "Connected. Open this link on each device once; future changes sync automatically.";
   }catch(e){
     console.warn("Sync connect failed:", e);
-    GIST_SYNC_ACTIVE = false;
-    GIST_SYNC_LAST_ERROR = e.message || String(e);
+    CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     statusEl.style.color = "var(--danger)";
-    statusEl.textContent = "Couldn't connect: " + GIST_SYNC_LAST_ERROR + ". Check the token has \"Gists: Read and write\" access and the Gist ID is correct.";
+    statusEl.textContent = "Couldn't create sync link: " + CLOUD_SYNC_LAST_ERROR;
+  }
+});
+
+function randomSyncId(){
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+document.getElementById("copySyncLinkBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(document.getElementById("syncLinkOutput").value);
+    document.getElementById("copySyncLinkBtn").textContent = "Copied";
+  }catch(e){
+    console.warn("Could not copy the sync link:", e);
+    showAlert("Copy failed", "Select and copy the sync link manually.");
   }
 });
 
@@ -2936,7 +3042,14 @@ document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
   HISTORY = [ cloneState(STATE) ];
   HISTORY_INDEX = 0;
   updateUndoRedoButtons();
+  setSyncBadge("ok");
+  if(CLOUD_SYNC_LAST_ERROR) setSyncBadge("err");
+  setInterval(syncRemoteState, SYNC_POLL_INTERVAL);
 })();
+
+document.addEventListener("visibilitychange", ()=>{
+  if(!document.hidden) syncRemoteState();
+});
 
 // QoL: press "/" to jump to the search box of whichever tab is currently open (skips if typing in a field already)
 document.addEventListener("keydown", (e)=>{
