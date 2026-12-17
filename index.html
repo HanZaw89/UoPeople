@@ -32,30 +32,26 @@
     --shadow:0 12px 28px rgba(27,39,64,0.12);
   }
   *{box-sizing:border-box;}
-  body{margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; -webkit-font-smoothing:antialiased; transition:background .2s, color .2s;}
-  .wrap{max-width:1200px; margin:0 auto; padding:28px 22px 84px;}
-  h1,h2,h3{font-family:'Fraunces', serif; margin:0; letter-spacing:-0.01em;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; transition:background .2s, color .2s;}
+  .wrap{max-width:1180px; margin:0 auto; padding:22px 22px 72px;}
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0; letter-spacing:-0.015em;}
   code, .mono{font-family:'IBM Plex Mono', monospace;}
   button{font-family:'IBM Plex Sans', sans-serif;}
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
 
-  /* Header */
-  header.top{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:18px; flex-wrap:wrap;}
-  .eyebrow{font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:5px;}
-  h1{font-size:34px; font-weight:700; color:var(--text); line-height:1.1;}
-  .subtitle{color:var(--text-soft); font-size:14px; margin-top:6px; max-width:620px; line-height:1.45;}
-  .student-strip{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;}
-  .meta-pill{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:11.5px; background:var(--card); border:1px solid var(--line); color:var(--text-soft);}
-  .meta-pill strong{color:var(--text); font-weight:600;}
-  .meta-pill.ok{border-color:var(--teal-border); background:var(--teal-soft); color:var(--teal);}
-  .meta-pill.warn{border-color:var(--gold-border); background:var(--gold-soft); color:var(--gold);}
+  /* Compact Single-Row Header */
+  header.top{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap;}
+  .eyebrow{font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:3px;}
+  h1{font-size:28px; font-weight:700; color:var(--text); line-height:1.1;}
+  .subtitle{color:var(--text-soft); font-size:13px; margin-top:4px; line-height:1.4;}
   .headerRight{display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
   .sync-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
-  .syncbadge{font-size:11.5px; padding:4px 11px; border-radius:20px; font-weight:600; white-space:nowrap;}
+  .syncbadge{font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; white-space:nowrap;}
   .syncbadge.ok{background:var(--teal-soft); color:var(--teal);}
   .syncbadge.saving{background:var(--amber-soft); color:var(--amber);}
   .syncbadge.err{background:var(--danger-soft); color:var(--danger);}
-  .lastsaved{font-size:11px; color:var(--text-soft);}
-  .headerBtns{display:flex; gap:6px; margin-top:2px; flex-wrap:wrap; justify-content:flex-end;}
+  .lastsaved{font-size:11px; color:var(--text-muted);}
+  .headerBtns{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; align-items:center;}
   .iconbtn{
     font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px;
     border:1px solid var(--line); background:var(--card); color:var(--text-soft); cursor:pointer;
@@ -64,27 +60,40 @@
   .iconbtn:hover:not(:disabled){border-color:var(--line-strong); color:var(--text); background:var(--bg-elevated);}
   .iconbtn:disabled{opacity:.4; cursor:not-allowed;}
   .iconbtn.accent{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold);}
+  .header-menu{position:relative;}
+  .header-menu summary{list-style:none; font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text-soft); cursor:pointer; user-select:none;}
+  .header-menu summary::-webkit-details-marker{display:none;}
+  .header-menu summary:hover{border-color:var(--line-strong); color:var(--text);}
+  .header-menu-pop{position:absolute; right:0; top:36px; z-index:30; min-width:200px; padding:6px; border-radius:10px; background:var(--card); border:1px solid var(--line-strong); box-shadow:var(--shadow); display:grid; gap:4px;}
+  .header-menu-pop button{width:100%; text-align:left; border:0; background:transparent; color:var(--text-soft); font-size:12.5px; font-weight:500; padding:7px 10px; border-radius:7px; cursor:pointer;}
+  .header-menu-pop button:hover{background:var(--bg-elevated); color:var(--text);}
 
-  /* Top Dashboard Stats & Category Credit Breakdown */
-  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:18px 0 12px;}
-  .stat{background:var(--card); padding:15px 18px;}
-  .stat .num{font-family:'Fraunces', serif; font-size:27px; font-weight:600; line-height:1.05; color:var(--text);}
-  .stat .lbl{font-size:11px; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.06em; margin-top:5px;}
-  .stat .sub{font-size:11.5px; color:var(--text-muted); margin-top:4px;}
+  /* Unified Hero Summary Card */
+  .hero-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:18px;}
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;}
+  .hero-primary{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;}
+  .hero-big{font-family:'Fraunces', serif; font-size:32px; font-weight:700; line-height:1; color:var(--text);}
+  .hero-big span{font-size:16px; font-weight:500; color:var(--text-soft); font-family:'IBM Plex Sans', sans-serif;}
+  .hero-sub{font-size:12.5px; color:var(--text-soft); display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .hero-metrics{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  .meta-pill{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11.5px; background:var(--bg-soft); border:1px solid var(--line); color:var(--text-soft);}
+  .meta-pill strong{color:var(--text); font-weight:600;}
+  .meta-pill.ok{border-color:var(--teal-border); background:var(--teal-soft); color:var(--teal);}
+  .meta-pill.warn{border-color:var(--gold-border); background:var(--gold-soft); color:var(--gold);}
 
-  .catbreak{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px;}
-  .catcard{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; transition:border-color .15s, transform .15s;}
-  .catcard:hover{border-color:var(--gold-border); transform:translateY(-1px);}
-  .catcard-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
-  .catcard-title{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); font-weight:600;}
-  .catcard-credits{font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:700; color:var(--text);}
-  .catcard-sub{font-size:11.5px; color:var(--text-muted); margin-top:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;}
-  .mini-bar{height:7px; border-radius:4px; background:var(--slate-soft); overflow:hidden; margin-top:10px; display:flex;}
+  .catbreak{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line);}
+  .catcard{background:var(--bg-soft); border:1px solid var(--line); border-radius:10px; padding:11px 13px; cursor:pointer; transition:border-color .15s, background .15s;}
+  .catcard:hover{border-color:var(--gold-border); background:var(--bg-elevated);}
+  .catcard-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .catcard-title{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); font-weight:700;}
+  .catcard-credits{font-family:'IBM Plex Mono', monospace; font-size:13.5px; font-weight:700; color:var(--text);}
+  .catcard-sub{font-size:11.5px; color:var(--text-muted); margin-top:3px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .mini-bar{height:5px; border-radius:4px; background:var(--slate-soft); overflow:hidden; margin-top:8px; display:flex;}
   .mini-bar .seg-done{background:var(--teal); height:100%; transition:width .35s ease;}
   .mini-bar .seg-learning{background:var(--amber); height:100%; transition:width .35s ease;}
   .mini-bar .seg-plan{background:rgba(217,169,78,0.42); height:100%; transition:width .35s ease;}
 
-  .progressbar{height:10px; border-radius:6px; background:var(--slate-soft); overflow:hidden; margin-top:10px; display:flex;}
+  .progressbar{height:8px; border-radius:6px; background:var(--slate-soft); overflow:hidden; margin-top:12px; display:flex;}
   .progressbar .seg{height:100%; transition:width .4s ease; flex-shrink:0;}
   .progressbar .seg.seg-done{background:linear-gradient(90deg,var(--teal),var(--gold));}
   .progressbar .seg.seg-learning{
@@ -93,61 +102,59 @@
     animation: progress-stripes 1.4s linear infinite;
   }
   @keyframes progress-stripes{ from{ background-position:0 0; } to{ background-position:34px 0; } }
-  .progress-caption{display:flex; justify-content:space-between; font-size:12px; color:var(--text-soft); margin-top:7px; flex-wrap:wrap; gap:8px;}
+  .progress-caption{display:flex; justify-content:space-between; font-size:12px; color:var(--text-soft); margin-top:6px; flex-wrap:wrap; gap:8px;}
   .progress-legend{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
   .progress-legend .dot{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px;}
   .progress-legend .dot.done{background:var(--teal);}
   .progress-legend .dot.learning{background:var(--amber);}
-  .progress-legend .dot.plan{background:rgba(217,169,78,0.55);}
 
   /* Pace Comparison */
-  .pace-section{margin-top:18px; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; display:none;}
-  .pace-header{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; flex-wrap:wrap; gap:6px;}
-  .pace-header h3{font-size:15px;}
+  .pace-section{margin-top:14px; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:12px; display:none;}
+  .pace-header{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:6px;}
+  .pace-header h3{font-size:14.5px;}
   .pace-asof{font-size:11.5px; color:var(--text-soft);}
-  .pace-row{margin-bottom:14px;}
+  .pace-row{margin-bottom:12px;}
   .pace-row:last-of-type{margin-bottom:0;}
-  .pace-label{font-size:12.5px; font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between;}
+  .pace-label{font-size:12.5px; font-weight:600; margin-bottom:5px; display:flex; justify-content:space-between;}
   .pace-label .track-tag{font-size:10px; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:10px;}
   .pace-label .track-tag.sophia{color:var(--gold); background:var(--gold-soft);}
   .pace-label .track-tag.uop{color:var(--teal); background:var(--teal-soft);}
-  .pace-bar{height:12px; border-radius:6px; background:var(--slate-soft); overflow:hidden; position:relative;}
+  .pace-bar{height:10px; border-radius:6px; background:var(--slate-soft); overflow:hidden; position:relative;}
   .pace-fill{height:100%; transition:width .4s ease; border-radius:6px;}
   .pace-fill.sophia{background:linear-gradient(90deg,#8a6a1f,var(--gold));}
   .pace-fill.uop{background:linear-gradient(90deg,var(--teal),#7fd6c0);}
   .pace-marker{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--text); z-index:5;}
   .pace-marker::after{content:"today"; position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; color:var(--text-soft); white-space:nowrap;}
-  .pace-text{font-size:12px; margin-top:7px; color:var(--text-soft);}
+  .pace-text{font-size:12px; margin-top:6px; color:var(--text-soft);}
   .pace-text.ahead{color:var(--teal);}
   .pace-text.behind{color:var(--danger);}
 
   /* Tabs */
-  .tabs{display:flex; gap:6px; margin:28px 0 18px; border-bottom:1px solid var(--line); flex-wrap:wrap;}
-  .tab{padding:10px 16px; font-size:13.5px; font-weight:600; color:var(--text-soft); cursor:pointer; border-bottom:2px solid transparent; user-select:none; transition:color .15s;}
+  .tabs{display:flex; gap:4px; margin:18px 0 14px; border-bottom:1px solid var(--line); flex-wrap:wrap;}
+  .tab{padding:9px 15px; font-size:13.5px; font-weight:600; color:var(--text-soft); cursor:pointer; border-bottom:2px solid transparent; user-select:none; transition:color .15s;}
   .tab.active{color:var(--text); border-bottom-color:var(--gold);}
   .tab:hover{color:var(--text);}
 
   /* Toolbars & Filters */
-  .toolbar{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center;}
-  .searchbox{position:relative; flex:1; min-width:210px; max-width:340px;}
-  .searchbox input{width:100%; padding:8px 12px 8px 34px; border-radius:10px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:13px;}
+  .toolbar{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;}
+  .pathway-top-bar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .pathway-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .searchbox{position:relative; flex:1; min-width:210px;}
+  .searchbox input{width:100%; padding:8px 12px 8px 34px; border-radius:9px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:13px;}
   .searchbox input::placeholder{color:var(--text-soft);}
   .searchbox .icon{position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--text-soft); font-size:13px; pointer-events:none;}
-  .segmented{display:inline-flex; background:var(--bg-soft); border:1px solid var(--line); border-radius:10px; padding:3px; gap:2px;}
-  .seg-btn{border:0; background:transparent; color:var(--text-soft); font-size:12px; font-weight:600; padding:6px 12px; border-radius:7px; cursor:pointer;}
+  .segmented{display:inline-flex; background:var(--bg-soft); border:1px solid var(--line); border-radius:9px; padding:3px; gap:2px;}
+  .seg-btn{border:0; background:transparent; color:var(--text-soft); font-size:12px; font-weight:600; padding:5px 11px; border-radius:6px; cursor:pointer;}
   .seg-btn.active{background:var(--gold); color:#1B1F2B;}
-  .chip{font-size:12px; padding:6px 12px; border-radius:20px; border:1px solid var(--line); background:var(--card); cursor:pointer; color:var(--text-soft); font-weight:500; user-select:none; display:inline-flex; align-items:center; gap:5px;}
+  .chip{font-size:12px; padding:6px 11px; border-radius:20px; border:1px solid var(--line); background:var(--card); cursor:pointer; color:var(--text-soft); font-weight:500; user-select:none; display:inline-flex; align-items:center; gap:5px;}
   .chip.active{background:var(--gold-soft); color:var(--gold); border-color:var(--gold-border); font-weight:600;}
-  .filter-control{display:flex; align-items:center; gap:7px; color:var(--text-soft); font-size:12px;}
-  select.picker, input.freetext{font-family:'IBM Plex Sans',sans-serif; font-size:13px; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text);}
-  select.picker.filter-select{width:auto; min-width:140px; padding:7px 10px; font-size:12.5px;}
-  .bulk-actions{margin-left:auto; position:relative;}
-  .bulk-actions summary{cursor:pointer; color:var(--text-soft); font-size:12px; user-select:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
-  .bulk-actions .bulk-menu{position:absolute; z-index:20; right:0; top:34px; min-width:255px; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); display:grid; gap:7px;}
-
-  /* Banner / Reality Note */
-  .pathway-banner{display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; font-size:12.5px; line-height:1.5; color:var(--text-soft); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:16px;}
-  .pathway-banner strong{color:var(--text);}
+  .filter-control{display:flex; align-items:center; gap:6px; color:var(--text-soft); font-size:12px;}
+  select.picker, input.freetext{font-family:'IBM Plex Sans',sans-serif; font-size:12.5px; padding:7px 9px; border-radius:8px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text);}
+  select.picker.filter-select{width:auto; min-width:120px; padding:7px 9px; font-size:12.5px;}
+  .bulk-actions{position:relative;}
+  .bulk-actions summary{list-style:none; cursor:pointer; color:var(--text-soft); font-size:12px; font-weight:600; user-select:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
+  .bulk-actions summary::-webkit-details-marker{display:none;}
+  .bulk-actions .bulk-menu{position:absolute; z-index:20; right:0; top:34px; min-width:255px; padding:10px; background:var(--card); border:1px solid var(--line-strong); border-radius:10px; box-shadow:var(--shadow); display:grid; gap:7px;}
 
   /* Pathway Timeline Rail & Cards */
   .rail{position:relative; padding-left:38px;}
@@ -162,7 +169,10 @@
   .node.drop-above .card{border-top:2px solid var(--gold);}
   @keyframes jump-flash-anim{ 0%{ box-shadow:0 0 0 8px rgba(217,169,78,0.35); } 100%{ box-shadow:0 0 0 3px rgba(217,169,78,0.14); } }
 
-  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:15px 18px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; transition:border-color .15s;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; transition:border-color .15s, opacity .15s;}
+  .node.done .card{border-left:3px solid var(--teal); opacity:0.82;}
+  .node.done .card:hover{opacity:1;}
+  .node.learning .card{border-left:3px solid var(--amber); background:linear-gradient(90deg, rgba(224,166,75,0.09) 0%, var(--card) 42%);}
   .card .left{flex:1; min-width:260px;}
   .badge-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:7px;}
   .pill{font-size:10.5px; font-weight:700; letter-spacing:.03em; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;}
@@ -413,43 +423,56 @@
   <header class="top">
     <div>
       <div class="eyebrow">B.Sc. Computer Science · University of the People</div>
-      <h1>Learning Pathway &amp; Degree Audit</h1>
-      <div class="subtitle">120-credit degree tracker anchored to your official Program Year 2027 Degree Audit Report.</div>
-      <div class="student-strip" id="studentStrip"></div>
+      <h1>Learning Pathway</h1>
+      <div class="subtitle" id="studentSubtitle">Han · S794201 · Program Year 2027 · 120-credit degree tracker</div>
     </div>
     <div class="headerRight">
-      <div class="sync-row">
-        <div class="syncbadge ok" id="syncBadge">Saved locally</div>
-        <div class="lastsaved" id="lastSaved">Not saved yet</div>
-      </div>
-      <div class="lastsaved" id="syncModeLabel">Auto sync: off (this browser only)</div>
       <div class="headerBtns">
-        <button class="iconbtn" id="themeToggleBtn">Light mode</button>
+        <span class="syncbadge ok" id="syncBadge">Saved locally</span>
         <button class="iconbtn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button class="iconbtn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
-        <button class="iconbtn" id="syncDarBtn" title="Apply completed and in-progress courses from the Dec 17, 2026 Degree Audit Report">Sync DAR</button>
-        <button class="iconbtn" id="syncSettingsBtn" title="Set up automatic cross-device sync">Sync setup</button>
-        <button class="iconbtn" id="exportBtn">Export</button>
-        <button class="iconbtn" id="importBtn">Import</button>
+        <button class="iconbtn" id="themeToggleBtn">Light mode</button>
+        <button class="iconbtn" id="syncSettingsBtn" title="Cross-device cloud sync">Sync</button>
+        <details class="header-menu">
+          <summary>Data ▾</summary>
+          <div class="header-menu-pop">
+            <button type="button" id="syncDarBtn">Sync DAR (Dec 17, 2026)</button>
+            <button type="button" id="exportBtn">Export JSON backup</button>
+            <button type="button" id="importBtn">Import JSON backup</button>
+          </div>
+        </details>
+      </div>
+      <div class="sync-row">
+        <span class="lastsaved" id="lastSaved">Not saved yet</span>
+        <span class="lastsaved">·</span>
+        <span class="lastsaved" id="syncModeLabel">This browser only</span>
       </div>
       <input type="file" id="importFileInput" accept="application/json">
     </div>
   </header>
 
-  <div class="stats" id="statsRail"></div>
-  <div class="catbreak" id="catBreak"></div>
-  <div class="progressbar">
-    <div id="progressFillDone" class="seg seg-done" style="width:0%"></div>
-    <div id="progressFillLearning" class="seg seg-learning" style="width:0%"></div>
-  </div>
-  <div class="progress-caption">
-    <div class="progress-legend">
-      <span><span class="dot done"></span><span id="progressLabel">0 / 120 credits earned</span></span>
-      <span><span class="dot learning"></span><span id="learningLabel">0 in progress</span></span>
-      <span id="jumpToNextWrap" style="display:none;"><a href="#" id="jumpToNextLink" style="color:var(--gold); font-weight:600; text-decoration:none;">Jump to next &rarr;</a></span>
+  <section class="hero-card" aria-label="Degree progress summary">
+    <div class="hero-top">
+      <div class="hero-primary">
+        <div class="hero-big" id="heroCreditsBig">0 <span>/ 120 credits</span></div>
+        <div class="hero-sub" id="heroCreditsSub"></div>
+      </div>
+      <div class="hero-metrics" id="studentStrip"></div>
     </div>
-    <span id="progressPct">0%</span>
-  </div>
+    <div class="progressbar">
+      <div id="progressFillDone" class="seg seg-done" style="width:0%"></div>
+      <div id="progressFillLearning" class="seg seg-learning" style="width:0%"></div>
+    </div>
+    <div class="progress-caption">
+      <div class="progress-legend">
+        <span><span class="dot done"></span><span id="progressLabel">0 / 120 credits earned</span></span>
+        <span><span class="dot learning"></span><span id="learningLabel">0 in progress</span></span>
+        <span id="jumpToNextWrap" style="display:none;"><a href="#" id="jumpToNextLink" style="color:var(--gold); font-weight:600; text-decoration:none;">Jump to next &rarr;</a></span>
+      </div>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="catbreak" id="catBreak"></div>
+  </section>
 
   <div id="paceSection" class="pace-section">
     <div class="pace-header">
@@ -478,69 +501,60 @@
 
   <!-- TAB 1: LEARNING PATHWAY -->
   <div id="tab-pathway">
-    <div class="pathway-banner">
-      <div>
-        <strong>Flexible Self-Registration Sequence:</strong> Your actual order depends on term availability and prerequisites. Drag cards (or use ▲▼) to plan your exact registration order, or switch to <strong>Term Roadmap</strong> to auto-group remaining courses into terms.
+    <div class="pathway-top-bar">
+      <div class="segmented" role="tablist" aria-label="Pathway view mode">
+        <button type="button" class="seg-btn active" id="viewSeqBtn">Sequence View</button>
+        <button type="button" class="seg-btn" id="viewTermBtn">Term Roadmap</button>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <div class="segmented" role="tablist" aria-label="Pathway view mode">
-          <button type="button" class="seg-btn active" id="viewSeqBtn">Sequence View</button>
-          <button type="button" class="seg-btn" id="viewTermBtn">Term Roadmap</button>
-        </div>
-        <button class="iconbtn" id="resetOrderBtn">Reset order</button>
+      <div class="pathway-actions">
+        <button type="button" class="chip" id="eligibleOnlyChip" title="Show only unstarted courses whose prerequisites are already completed">Eligible Now</button>
+        <button type="button" class="chip" id="suggestedTransferToggleBtn" title="Rank remaining Sophia-eligible courses by verified assessment speed">Sophia Queue ▾</button>
+        <details class="bulk-actions"><summary>Bulk track ▾</summary><div class="bulk-menu">
+          <button class="iconbtn" id="bulkMinorTransferableBtn">Mark unstarted Gen Ed &amp; Gen Elective as Transferable</button>
+          <button class="iconbtn" id="bulkMajorNotTransferableBtn">Mark unstarted Major courses as At UoPeople</button>
+        </div></details>
+        <button class="iconbtn" id="resetOrderBtn" title="Reset sequence back to default order">Reset order</button>
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" id="suggestedTransferToggle">
+    <div class="panel" id="suggestedTransferPanel" style="display:none; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <div>
           <h3 style="margin:0;">Sophia Transfer Planner</h3>
-          <div style="font-size:12px; color:var(--text-soft); margin-top:2px;">Remaining transferable courses ranked by verified assessment speed (Sept 2026 checks).</div>
+          <div style="font-size:12px; color:var(--text-soft); margin-top:2px;">Remaining Sophia-track courses ranked by verified assessment speed (Sept 2026 checks).</div>
         </div>
-        <button class="iconbtn" id="suggestedTransferToggleBtn">Show</button>
+        <button type="button" class="iconbtn" id="closeSuggestedTransferBtn">Close</button>
       </div>
-      <div id="suggestedTransferBody" style="display:none; margin-top:12px;">
-        <div class="slot-note" style="margin-bottom:12px;">
-          Courses verified directly against sophia.org syllabi (Sept 2026) are labeled <b>Quiz-only</b> vs <b>Has Touchstone</b> (human-graded writing/projects). Unverified mappings show <b>Not yet verified</b> — always check your Sophia syllabus before assuming quiz-only speed.
-        </div>
-        <div id="suggestedTransferList"></div>
-      </div>
+      <div id="suggestedTransferList"></div>
     </div>
 
-    <div class="toolbar">
-      <div class="searchbox"><span class="icon">&#128269;</span><input type="text" id="searchInput" placeholder="Search course, code, or requirement... (press /)"></div>
+    <div class="toolbar" style="margin-bottom:16px;">
+      <div class="searchbox"><span class="icon">&#128269;</span><input type="text" id="searchInput" placeholder="Search course, code, or requirement... (/)"></div>
       <label class="filter-control">Category<select id="pathwayCategoryFilter" class="picker filter-select">
-        <option value="all">All categories</option>
-        <option value="Major Required">Major Required (60 cr)</option>
-        <option value="General Education">General Education (30 cr)</option>
-        <option value="Major Elective">Major Electives (27 cr)</option>
-        <option value="General Elective">General Electives (3 cr)</option>
+        <option value="all">All</option>
+        <option value="Major Required">Major Required</option>
+        <option value="General Education">Gen Ed</option>
+        <option value="Major Elective">Major Electives</option>
+        <option value="General Elective">General Elective</option>
       </select></label>
       <label class="filter-control">Status<select id="pathwayProgressFilter" class="picker filter-select">
-        <option value="all">All statuses</option>
+        <option value="all">All</option>
         <option value="to-learn">Not Started</option>
         <option value="learning">In Progress</option>
         <option value="done">Completed</option>
       </select></label>
       <label class="filter-control">Track<select id="pathwayTransferFilter" class="picker filter-select">
-        <option value="all">All tracks</option>
+        <option value="all">All</option>
         <option value="not-transferable">At UoPeople</option>
         <option value="plan">Sophia Plan</option>
         <option value="transferable">Transferable</option>
         <option value="undecided">Undecided</option>
       </select></label>
       <label class="filter-control">Proctor<select id="pathwayProctorFilter" class="picker filter-select">
-        <option value="all">All courses</option>
+        <option value="all">All</option>
         <option value="proctored">Proctored</option>
         <option value="non-proctored">Not proctored</option>
       </select></label>
-    </div>
-    <div class="toolbar" style="margin-bottom:18px;">
-      <button type="button" class="chip" id="eligibleOnlyChip" title="Show only unstarted courses whose prerequisites are already completed">Eligible Now (Prereqs Met)</button>
-      <details class="bulk-actions"><summary>Bulk track actions</summary><div class="bulk-menu">
-        <button class="iconbtn" id="bulkMinorTransferableBtn">Mark unstarted Gen Ed &amp; Gen Elective as Transferable</button>
-        <button class="iconbtn" id="bulkMajorNotTransferableBtn">Mark unstarted Major courses as At UoPeople</button>
-      </div></details>
     </div>
 
     <div class="rail" id="pathwayRail"></div>
@@ -676,32 +690,55 @@
   </div>
 
   <!-- SYNC MODAL -->
-  <div id="syncModalOverlay" class="modal-overlay" style="display:none;">
-    <div class="modal-card" style="max-width:480px;">
-      <h3>Cross-device sync</h3>
-      <p>
-        Your progress is saved in this browser and synced to your Cloudflare Worker. Create a sync
-        link once, then open it on your other devices. Anyone who has the link can read or update
-        this data — do not store sensitive information here.
+  <div id="syncModalOverlay" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card" style="max-width:520px; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="syncModalTitle" style="margin:0;">Auto-Save &amp; Cross-Device Sync</h3>
+        <button type="button" class="iconbtn" id="syncCloseXBtn">Close</button>
+      </div>
+      <p style="margin:0;">
+        Every edit saves immediately in this browser. Connect a Cloudflare Worker once to sync changes automatically across your devices with field-level merge.
       </p>
-      <div style="margin-bottom:14px;">
-        <label for="syncEndpointInput" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">
-          Sync service URL (set up once on the first device)
-        </label>
-        <input type="url" id="syncEndpointInput" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text); font-size:13px;" placeholder="https://your-worker.your-subdomain.workers.dev">
+
+      <div id="syncDiagBox" style="padding:10px 12px; border-radius:10px; background:var(--bg-soft); border:1px solid var(--line); font-size:12px; display:grid; gap:4px;">
+        <div id="syncStatusText" style="font-weight:600;"></div>
+        <div id="syncDiagMeta" style="color:var(--text-soft);"></div>
       </div>
-      <p id="syncStatusText" style="font-size:12px; margin-bottom:14px;"></p>
-      <div id="syncLinkWrap" style="display:none; margin-bottom:16px;">
-        <label for="syncLinkOutput" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-soft);">Your device sync link</label>
-        <input type="text" id="syncLinkOutput" readonly style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg-soft); color:var(--text); font-size:12.5px;">
-        <button class="modal-btn secondary" id="copySyncLinkBtn" style="margin-top:8px;">Copy link</button>
-      </div>
-      <div class="modal-actions" style="justify-content:space-between;">
-        <button class="modal-btn danger" id="syncDisconnectBtn">Disconnect</button>
-        <div style="display:flex; gap:10px;">
-          <button class="modal-btn secondary" id="syncCancelBtn">Cancel</button>
-          <button class="modal-btn primary" id="syncConnectBtn">Create sync link</button>
+
+      <div id="syncSetupSections" style="display:grid; gap:12px;">
+        <div style="padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--bg-soft); display:grid; gap:8px;">
+          <label for="syncEndpointInput" style="font-size:12px; font-weight:600; color:var(--text);">
+            Option 1 · Start new cloud sync (first device)
+          </label>
+          <input type="url" id="syncEndpointInput" style="width:100%; padding:8px 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px;" placeholder="https://uopeople-pathway-sync.your-subdomain.workers.dev">
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="modal-btn primary" id="syncConnectBtn">Create sync link</button>
+          </div>
         </div>
+
+        <div style="padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--bg-soft); display:grid; gap:8px;">
+          <label for="syncPairInput" style="font-size:12px; font-weight:600; color:var(--text);">
+            Option 2 · Join existing sync (second device)
+          </label>
+          <input type="text" id="syncPairInput" style="width:100%; padding:8px 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:12.5px;" placeholder="Paste full sync link (https://...#sync=...&api=...)">
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="modal-btn secondary" id="syncPairBtn" style="border-color:var(--gold-border); color:var(--gold);">Connect to existing sync</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="syncLinkWrap" style="display:none; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--bg-soft); gap:8px;">
+        <label for="syncLinkOutput" style="display:block; font-size:12px; font-weight:600; color:var(--text);">Pair another device (open or paste this link)</label>
+        <input type="text" id="syncLinkOutput" readonly style="width:100%; padding:8px 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:12px; font-family:'IBM Plex Mono', monospace;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="modal-btn secondary" id="copySyncLinkBtn">Copy sync link</button>
+          <button type="button" class="modal-btn primary" id="syncNowBtn">Sync now</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between; margin-top:4px;">
+        <button type="button" class="modal-btn danger" id="syncDisconnectBtn" style="display:none;">Disconnect</button>
+        <button type="button" class="modal-btn secondary" id="syncCancelBtn" style="margin-left:auto;">Close</button>
       </div>
     </div>
   </div>
@@ -1437,21 +1474,29 @@ function computeDegreeMetrics(){
 }
 
 // ====================================================================================
-// 5. PERSISTENCE & CLOUDFLARE WORKER SYNC (preserved intact)
+// 5. IMMEDIATE LOCAL AUTO-SAVE & CROSS-DEVICE CLOUD SYNC (3-WAY MERGE)
 // ====================================================================================
 const STORAGE_KEY = "pathway-tracker-state-v5";
 const REMOTE_STATE_URL = "./pathway-state.json";
 const SYNC_CONFIG_KEY = "pathway-cloud-sync-config-v1";
+const SYNC_META_KEY = "pathway-cloud-sync-meta-v1";
 const LEGACY_GIST_SYNC_KEY = "pathway-gist-sync-config-v1";
 const SYNC_POLL_INTERVAL = 3000;
+const CLOUD_DEBOUNCE_MS = 400;
+const CLOUD_MAX_WAIT_MS = 2000;
 
 let STATE = getDefaultState();
 let saveTimer = null;
+let saveMaxWaitTimer = null;
+let pollTimer = null;
+let pollErrorStreak = 0;
 let saveAttemptToken = 0;
 let remoteDefaults = null;
 let SYNC_REMOTE_REVISION = null;
+let SYNC_BASE_STATE = null;
 let SYNC_REQUEST_ACTIVE = false;
 let STATE_DIRTY = false;
+let LAST_SYNCED_AT = null;
 let CLOUD_SYNC_LAST_ERROR = null;
 
 function getSyncConfig(){
@@ -1474,15 +1519,147 @@ function setSyncConfig(cfg){
   if(cfg) localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
   else localStorage.removeItem(SYNC_CONFIG_KEY);
 }
+function loadSyncMeta(){
+  try{
+    const raw = localStorage.getItem(SYNC_META_KEY);
+    if(!raw) return { revision: null, localDirty: false, lastSyncedAt: null, baseState: null };
+    const parsed = JSON.parse(raw);
+    return {
+      revision: Number.isInteger(parsed.revision) ? parsed.revision : null,
+      localDirty: !!parsed.localDirty,
+      lastSyncedAt: typeof parsed.lastSyncedAt === "string" ? parsed.lastSyncedAt : null,
+      baseState: parsed.baseState && typeof parsed.baseState === "object" ? parsed.baseState : null
+    };
+  }catch(e){
+    return { revision: null, localDirty: false, lastSyncedAt: null, baseState: null };
+  }
+}
+function persistSyncMeta(){
+  try{
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+      revision: SYNC_REMOTE_REVISION,
+      localDirty: STATE_DIRTY,
+      lastSyncedAt: LAST_SYNCED_AT,
+      baseState: SYNC_BASE_STATE
+    }));
+  }catch(e){ console.warn("Could not save sync metadata:", e); }
+}
+function clearSyncMeta(){
+  SYNC_REMOTE_REVISION = null;
+  SYNC_BASE_STATE = null;
+  STATE_DIRTY = false;
+  LAST_SYNCED_AT = null;
+  CLOUD_SYNC_LAST_ERROR = null;
+  try{ localStorage.removeItem(SYNC_META_KEY); }catch(e){}
+}
+
 function normalizedSyncEndpoint(value){
   const endpoint = new URL(value.trim());
   if(endpoint.protocol !== "https:") throw new Error("The sync service URL must use HTTPS.");
   return endpoint.href.replace(/\/+$/, "");
 }
-function syncStateUrl(cfg){ return cfg.endpoint + "/state/" + encodeURIComponent(cfg.id); }
+function parseSyncLink(raw){
+  const url = new URL(raw.trim());
+  const params = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
+  const id = params.get("sync") || url.searchParams.get("sync");
+  const endpoint = params.get("api") || url.searchParams.get("api");
+  if(!id || !endpoint) throw new Error("Paste a valid sync link containing both #sync= and &api= parameters.");
+  if(!/^[A-Za-z0-9_-]{43}$/.test(id)) throw new Error("The sync link contains an invalid 43-character sync key.");
+  return { endpoint: normalizedSyncEndpoint(endpoint), id };
+}
+function syncStateUrl(cfg, sinceRevision){
+  const base = cfg.endpoint + "/state/" + encodeURIComponent(cfg.id);
+  return Number.isInteger(sinceRevision) && sinceRevision > 0 ? `${base}?since=${sinceRevision}` : base;
+}
 
-async function fetchCloudState(cfg){
-  const response = await fetch(syncStateUrl(cfg), { cache: "no-store" });
+// 3-way merge: keeps independent edits on both devices instead of overwriting whole objects
+function threeWayMergeMap(baseMap, localMap, remoteMap){
+  const keys = new Set([
+    ...Object.keys(baseMap || {}),
+    ...Object.keys(localMap || {}),
+    ...Object.keys(remoteMap || {})
+  ]);
+  const merged = {};
+  keys.forEach(k=>{
+    const b = baseMap ? baseMap[k] : undefined;
+    const l = localMap ? localMap[k] : undefined;
+    const r = remoteMap ? remoteMap[k] : undefined;
+    const lJson = JSON.stringify(l);
+    const rJson = JSON.stringify(r);
+    const bJson = JSON.stringify(b);
+    let chosen;
+    if(lJson === rJson) chosen = l;
+    else if(lJson !== bJson && rJson === bJson) chosen = l;
+    else if(rJson !== bJson && lJson === bJson) chosen = r;
+    else chosen = l !== undefined ? l : r; // both changed same key: keep local edit
+    if(chosen !== undefined) merged[k] = cloneState(chosen);
+  });
+  return merged;
+}
+
+function threeWayMergeLifeProgress(baseList, localList, remoteList){
+  const toMap = arr => new Map((Array.isArray(arr) ? arr : []).filter(t => t && t.id).map(t => [t.id, t]));
+  const bMap = toMap(baseList);
+  const lMap = toMap(localList);
+  const rMap = toMap(remoteList);
+
+  const orderedIds = [];
+  const seen = new Set();
+  const pushIds = arr => (Array.isArray(arr) ? arr : []).forEach(t=>{
+    if(t && t.id && !seen.has(t.id)){ seen.add(t.id); orderedIds.push(t.id); }
+  });
+  pushIds(localList);
+  pushIds(remoteList);
+
+  const result = [];
+  orderedIds.forEach(id=>{
+    const b = bMap.get(id);
+    const l = lMap.get(id);
+    const r = rMap.get(id);
+    const bJson = JSON.stringify(b);
+    const lJson = JSON.stringify(l);
+    const rJson = JSON.stringify(r);
+    if(l && !r){
+      if(!b || lJson !== bJson) result.push(cloneState(l)); // newly added or edited locally; otherwise deleted remotely
+    } else if(r && !l){
+      if(!b || rJson !== bJson) result.push(cloneState(r)); // newly added or edited remotely; otherwise deleted locally
+    } else if(l && r){
+      if(lJson === rJson) result.push(cloneState(l));
+      else if(lJson !== bJson && rJson === bJson) result.push(cloneState(l));
+      else if(rJson !== bJson && lJson === bJson) result.push(cloneState(r));
+      else result.push(cloneState(l));
+    }
+  });
+  return result;
+}
+
+function threeWayMergeState(baseRaw, localRaw, remoteRaw){
+  const base = mergeStateWithDefaults(baseRaw || getDefaultState());
+  const local = mergeStateWithDefaults(localRaw);
+  const remote = mergeStateWithDefaults(remoteRaw);
+
+  const out = {
+    schemaVersion: 2,
+    darAppliedVersion: DAR_SNAPSHOT.version,
+    progress: threeWayMergeMap(base.progress, local.progress, remote.progress),
+    grades: threeWayMergeMap(base.grades, local.grades, remote.grades),
+    transferDecision: threeWayMergeMap(base.transferDecision, local.transferDecision, remote.transferDecision),
+    slotCourse: threeWayMergeMap(base.slotCourse, local.slotCourse, remote.slotCourse),
+    sophiaOverride: threeWayMergeMap(base.sophiaOverride, local.sophiaOverride, remote.sophiaOverride),
+    catalogSophiaOverride: threeWayMergeMap(base.catalogSophiaOverride, local.catalogSophiaOverride, remote.catalogSophiaOverride),
+    notes: threeWayMergeMap(base.notes, local.notes, remote.notes),
+    planning: threeWayMergeMap(base.planning, local.planning, remote.planning),
+    lifeProgress: threeWayMergeLifeProgress(base.lifeProgress, local.lifeProgress, remote.lifeProgress),
+    pathwayOrder: JSON.stringify(local.pathwayOrder) !== JSON.stringify(base.pathwayOrder)
+      ? cloneState(local.pathwayOrder)
+      : cloneState(remote.pathwayOrder),
+    theme: local.theme !== base.theme ? local.theme : remote.theme
+  };
+  return mergeStateWithDefaults(out);
+}
+
+async function fetchCloudState(cfg, sinceRevision){
+  const response = await fetch(syncStateUrl(cfg, sinceRevision), { cache: "no-store" });
   if(response.status === 404) return null;
   if(!response.ok) throw new Error("Cloud sync read failed (HTTP " + response.status + ").");
   return await response.json();
@@ -1503,11 +1680,14 @@ async function fetchLegacyGistContent(cfg){
   }
   return file.content;
 }
-async function writeCloudState(cfg, payload, expectedRevision){
+async function writeCloudState(cfg, payload, expectedRevision, useKeepalive){
+  const body = JSON.stringify({ payload, expectedRevision });
+  const canKeepalive = !!useKeepalive && new TextEncoder().encode(body).length < 60000;
   const response = await fetch(syncStateUrl(cfg), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ payload, expectedRevision })
+    body,
+    keepalive: canKeepalive
   });
   const result = await response.json();
   if(response.status === 409){
@@ -1518,11 +1698,22 @@ async function writeCloudState(cfg, payload, expectedRevision){
   if(!response.ok) throw new Error(result.error || "Cloud sync write failed (HTTP " + response.status + ").");
   return result;
 }
+
 function updateSyncModeLabel(){
   const el = document.getElementById("syncModeLabel");
   if(!el) return;
-  el.textContent = getSyncConfig() ? "Auto sync: on" : "Auto sync: off (this browser only)";
+  const cfg = getSyncConfig();
+  if(!cfg){
+    el.textContent = "This browser only";
+  } else if(navigator.onLine === false){
+    el.textContent = "Offline · queued";
+  } else if(SYNC_REMOTE_REVISION !== null){
+    el.textContent = `Cloud sync · rev #${SYNC_REMOTE_REVISION}`;
+  } else {
+    el.textContent = "Cloud sync · on";
+  }
 }
+
 function readSyncLinkFromUrl(){
   const fragment = new URLSearchParams(location.hash.slice(1));
   const id = fragment.get("sync");
@@ -1531,6 +1722,7 @@ function readSyncLinkFromUrl(){
     try{
       if(!/^[A-Za-z0-9_-]{43}$/.test(id)) throw new Error("The sync link contains an invalid key.");
       setSyncConfig({ endpoint: normalizedSyncEndpoint(endpoint), id });
+      clearSyncMeta();
       history.replaceState(null, "", location.pathname + location.search);
     }catch(e){
       CLOUD_SYNC_LAST_ERROR = e.message || String(e);
@@ -1538,17 +1730,50 @@ function readSyncLinkFromUrl(){
     }
   }
 }
+
+function persistLocalStateNow(){
+  const payload = { defaults: remoteDefaults || getDefaultState(), state: cloneState(STATE) };
+  const jsonStr = JSON.stringify(payload);
+  try{
+    if(window.storage && window.storage.set){
+      window.storage.set(STORAGE_KEY, jsonStr);
+    } else {
+      localStorage.setItem(STORAGE_KEY, jsonStr);
+    }
+  }catch(e){ console.warn("Local storage write failed:", e); }
+}
+
 function applyCloudState(remote){
   const payload = remote.payload || {};
-  STATE = mergeStateWithDefaults(payload.state || payload);
-  ensureStateShape();
+  const remoteState = mergeStateWithDefaults(payload.state || payload);
+  if(STATE_DIRTY){
+    STATE = threeWayMergeState(SYNC_BASE_STATE, STATE, remoteState);
+    ensureStateShape();
+    persistLocalStateNow();
+  } else {
+    STATE = remoteState;
+    ensureStateShape();
+    persistLocalStateNow();
+    STATE_DIRTY = false;
+  }
   SYNC_REMOTE_REVISION = remote.revision;
+  SYNC_BASE_STATE = cloneState(remoteState);
+  LAST_SYNCED_AT = remote.updatedAt || new Date().toISOString();
   CLOUD_SYNC_LAST_ERROR = null;
+  persistSyncMeta();
+  updateSyncModeLabel();
   applyTheme();
   renderAll();
 }
+
 async function loadState(){
   readSyncLinkFromUrl();
+  const meta = loadSyncMeta();
+  SYNC_REMOTE_REVISION = meta.revision;
+  STATE_DIRTY = meta.localDirty;
+  LAST_SYNCED_AT = meta.lastSyncedAt;
+  SYNC_BASE_STATE = meta.baseState;
+
   let loadedLocal = false;
   try{
     if(window.storage && window.storage.get){
@@ -1588,9 +1813,9 @@ async function loadState(){
       const parsed = JSON.parse(await fetchLegacyGistContent(legacyCfg));
       STATE = mergeStateWithDefaults(parsed.state || parsed);
       ensureStateShape();
-      const localPayload = JSON.stringify({ defaults: getDefaultState(), state: STATE });
-      if(window.storage && window.storage.set) await window.storage.set(STORAGE_KEY, localPayload);
-      else localStorage.setItem(STORAGE_KEY, localPayload);
+      persistLocalStateNow();
+      STATE_DIRTY = true;
+      persistSyncMeta();
     }catch(e){
       CLOUD_SYNC_LAST_ERROR = "The old GitHub sync could not be imported: " + (e.message || String(e));
     }
@@ -1602,7 +1827,9 @@ async function loadState(){
     try{
       const remote = await fetchCloudState(cfg);
       if(!remote) throw new Error("The shared sync data was not found. Use the original sync link or disconnect.");
+      const wasDirty = STATE_DIRTY;
       applyCloudState(remote);
+      if(wasDirty) queueSave(); // push merged offline edits back to cloud
     }catch(e){
       CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     }
@@ -1612,87 +1839,182 @@ async function loadState(){
 
 function setSyncBadge(mode){
   const el = document.getElementById("syncBadge");
+  const lastSavedEl = document.getElementById("lastSaved");
   if(!el) return;
-  if(mode==="saving"){ el.className="syncbadge saving"; el.textContent="Saving..."; }
-  else if(mode==="err"){ el.className="syncbadge err"; el.textContent="Sync issue"; }
-  else {
-    el.className="syncbadge ok";
-    el.textContent = getSyncConfig() ? "Synced" : "Saved locally";
-    document.getElementById("lastSaved").textContent = "Last saved " + new Date().toLocaleTimeString();
+  const cfg = getSyncConfig();
+  if(navigator.onLine === false && cfg && STATE_DIRTY){
+    el.className = "syncbadge saving";
+    el.textContent = "Offline · saved locally";
+  } else if(mode === "saving"){
+    el.className = "syncbadge saving";
+    el.textContent = cfg ? "Syncing..." : "Saving...";
+  } else if(mode === "err"){
+    el.className = "syncbadge err";
+    el.textContent = "Sync issue";
+  } else {
+    el.className = "syncbadge ok";
+    el.textContent = cfg ? (STATE_DIRTY ? "Pending sync" : "Synced") : "Saved locally";
   }
+  if(lastSavedEl && mode !== "saving"){
+    lastSavedEl.textContent = "Saved " + new Date().toLocaleTimeString();
+  }
+  updateSyncModeLabel();
 }
 
 function queueSave(){
-  clearTimeout(saveTimer);
-  STATE_DIRTY = true;
-  const myToken = ++saveAttemptToken;
   pushSnapshotIfDifferent();
+  persistLocalStateNow(); // Instant synchronous local save on every single edit
+  STATE_DIRTY = true;
+  persistSyncMeta();
+
+  const cfg = getSyncConfig();
+  if(!cfg){
+    STATE_DIRTY = false;
+    persistSyncMeta();
+    setSyncBadge("ok");
+    return;
+  }
+
+  clearTimeout(saveTimer);
+  const myToken = ++saveAttemptToken;
   setSyncBadge("saving");
   saveTimer = setTimeout(()=>{
     saveTimer = null;
-    attemptSave(4, myToken);
-  }, 450);
+    clearTimeout(saveMaxWaitTimer);
+    saveMaxWaitTimer = null;
+    attemptSave(4, myToken, false);
+  }, CLOUD_DEBOUNCE_MS);
+
+  if(!saveMaxWaitTimer){
+    saveMaxWaitTimer = setTimeout(()=>{
+      saveMaxWaitTimer = null;
+      if(saveTimer){
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        attemptSave(4, saveAttemptToken, false);
+      }
+    }, CLOUD_MAX_WAIT_MS);
+  }
 }
 
-async function attemptSave(retriesLeft, myToken){
+function flushCloudSync(useKeepalive){
+  const cfg = getSyncConfig();
+  if(!cfg) return;
+  persistLocalStateNow();
+  if(!STATE_DIRTY && !saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  clearTimeout(saveMaxWaitTimer); saveMaxWaitTimer = null;
+  const myToken = ++saveAttemptToken;
+  attemptSave(2, myToken, !!useKeepalive);
+}
+
+async function attemptSave(retriesLeft, myToken, useKeepalive){
   if(myToken !== saveAttemptToken) return;
-  if(SYNC_REQUEST_ACTIVE){
-    setTimeout(()=>attemptSave(retriesLeft, myToken), 250);
+  const cfg = getSyncConfig();
+  if(!cfg){
+    STATE_DIRTY = false;
+    persistSyncMeta();
+    setSyncBadge("ok");
     return;
   }
+  if(navigator.onLine === false){
+    setSyncBadge("ok");
+    return;
+  }
+  if(SYNC_REQUEST_ACTIVE){
+    setTimeout(()=>attemptSave(retriesLeft, myToken, useKeepalive), 250);
+    return;
+  }
+
   const payload = { defaults: remoteDefaults || getDefaultState(), state: cloneState(STATE) };
   SYNC_REQUEST_ACTIVE = true;
   try{
-    if(window.storage && window.storage.set) await window.storage.set(STORAGE_KEY, JSON.stringify(payload));
-    else localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-
-    const cfg = getSyncConfig();
-    if(cfg){
-      let result;
-      try{
-        result = await writeCloudState(cfg, payload, SYNC_REMOTE_REVISION);
-      }catch(error){
-        if(!error.remote) throw error;
-        const merged = mergeStateWithDefaults(error.remote.payload.state || error.remote.payload);
-        // Local STATE wins on top of remote
-        STATE = mergeStateWithDefaults({ ...merged, ...cloneState(STATE) });
-        ensureStateShape();
-        renderAll();
-        result = await writeCloudState(cfg, { defaults: payload.defaults, state: cloneState(STATE) }, error.remote.revision);
-      }
-      SYNC_REMOTE_REVISION = result.revision;
-      CLOUD_SYNC_LAST_ERROR = null;
+    let result;
+    try{
+      result = await writeCloudState(cfg, payload, SYNC_REMOTE_REVISION, useKeepalive);
+    }catch(error){
+      if(!error.remote) throw error;
+      const remoteState = mergeStateWithDefaults(error.remote.payload.state || error.remote.payload);
+      STATE = threeWayMergeState(SYNC_BASE_STATE, STATE, remoteState);
+      ensureStateShape();
+      persistLocalStateNow();
+      renderAll();
+      result = await writeCloudState(cfg, { defaults: payload.defaults, state: cloneState(STATE) }, error.remote.revision, useKeepalive);
     }
-    if(myToken !== saveAttemptToken) return;
+    SYNC_REMOTE_REVISION = result.revision;
+    SYNC_BASE_STATE = cloneState(STATE);
+    LAST_SYNCED_AT = result.updatedAt || new Date().toISOString();
+    CLOUD_SYNC_LAST_ERROR = null;
+    pollErrorStreak = 0;
+
+    if(myToken !== saveAttemptToken){
+      persistSyncMeta();
+      return;
+    }
     STATE_DIRTY = false;
+    persistSyncMeta();
     setSyncBadge("ok");
   }catch(e){
     CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     if(myToken !== saveAttemptToken) return;
-    if(retriesLeft > 0) setTimeout(()=>attemptSave(retriesLeft - 1, myToken), 1500 + Math.random()*1000);
-    else { setSyncBadge("err"); setTimeout(()=>attemptSave(2, myToken), 8000); }
+    if(retriesLeft > 0){
+      setTimeout(()=>attemptSave(retriesLeft - 1, myToken, false), 1500 + Math.random()*800);
+    } else {
+      setSyncBadge("err");
+      setTimeout(()=>attemptSave(2, myToken, false), 10000);
+    }
   }finally{
     SYNC_REQUEST_ACTIVE = false;
+    if(document.getElementById("syncModalOverlay").style.display === "flex") renderSyncModalStatus();
   }
 }
 
-async function syncRemoteState(){
+async function syncRemoteState(manual){
   const cfg = getSyncConfig();
-  if(!cfg || SYNC_REQUEST_ACTIVE || STATE_DIRTY || saveTimer) return;
+  if(!cfg || SYNC_REQUEST_ACTIVE) return;
+  if(navigator.onLine === false){
+    if(manual) setSyncBadge("ok");
+    return;
+  }
+  if(STATE_DIRTY || saveTimer){
+    if(manual) flushCloudSync(false);
+    return;
+  }
   SYNC_REQUEST_ACTIVE = true;
   try{
-    const remote = await fetchCloudState(cfg);
+    const remote = await fetchCloudState(cfg, SYNC_REMOTE_REVISION);
     if(!remote) throw new Error("The shared sync data was not found.");
+    pollErrorStreak = 0;
+    CLOUD_SYNC_LAST_ERROR = null;
+    if(remote.unchanged){
+      if(manual) setSyncBadge("ok");
+      return;
+    }
     if(SYNC_REMOTE_REVISION === null || remote.revision > SYNC_REMOTE_REVISION){
       applyCloudState(remote);
       setSyncBadge("ok");
+    } else if(manual){
+      setSyncBadge("ok");
     }
   }catch(e){
+    pollErrorStreak++;
     CLOUD_SYNC_LAST_ERROR = e.message || String(e);
     setSyncBadge("err");
   }finally{
     SYNC_REQUEST_ACTIVE = false;
+    if(document.getElementById("syncModalOverlay").style.display === "flex") renderSyncModalStatus();
   }
+}
+
+function scheduleNextPoll(){
+  clearTimeout(pollTimer);
+  const backoff = pollErrorStreak > 0 ? Math.min(30000, SYNC_POLL_INTERVAL * Math.pow(2, pollErrorStreak)) : SYNC_POLL_INTERVAL;
+  pollTimer = setTimeout(async ()=>{
+    if(!document.hidden && getSyncConfig() && navigator.onLine !== false){
+      await syncRemoteState(false);
+    }
+    scheduleNextPoll();
+  }, backoff);
 }
 
 // ====================================================================================
@@ -1800,35 +2122,19 @@ function renderDashboard(){
   const allCgpaText = m.overallCgpa !== null ? m.overallCgpa.toFixed(2) : "—";
   const cgpaPass = (m.overallCgpa === null || m.overallCgpa >= DAR_SNAPSHOT.minCgpa) && (m.majorCgpa === null || m.majorCgpa >= DAR_SNAPSHOT.minCgpa);
 
-  document.getElementById("studentStrip").innerHTML = `
-    <span class="meta-pill"><strong>${DAR_SNAPSHOT.studentName}</strong> · ${DAR_SNAPSHOT.studentId}</span>
-    <span class="meta-pill">Program Year <strong>${DAR_SNAPSHOT.programYear}</strong></span>
-    <span class="meta-pill ${cgpaPass ? "ok" : "warn"}">CGPA <strong>${allCgpaText}</strong> · Major <strong>${majorCgpaText}</strong> (min 2.00)</span>
-    <span class="meta-pill">Proctored <strong>${m.proctoredDone}/${DAR_SNAPSHOT.proctoredRequired}</strong></span>
-    <span class="meta-pill">Active Terms Left <strong>${DAR_SNAPSHOT.activeTermsRemaining}/${DAR_SNAPSHOT.maxActiveTerms}</strong></span>
+  document.getElementById("heroCreditsBig").innerHTML = `${m.earnedCredits} <span>/ ${totalCreditsReq} credits</span>`;
+  document.getElementById("heroCreditsSub").innerHTML = `
+    <span><strong>${m.doneCount}/${DEGREE_SLOTS.length}</strong> courses</span>
+    <span>·</span>
+    <span>${m.learningCount ? `<strong>${m.learningCount}</strong> active (+${m.learningCredits} cr)` : `0 active`}</span>
+    <span>·</span>
+    <span>${m.totalPlannedCredits} cr planned</span>
   `;
 
-  document.getElementById("statsRail").innerHTML = `
-    <div class="stat">
-      <div class="num">${m.earnedCredits} / ${totalCreditsReq}</div>
-      <div class="lbl">Credits Earned</div>
-      <div class="sub">${m.learningCredits > 0 ? `+${m.learningCredits} cr in progress` : "0 cr in progress"} · ${m.totalPlannedCredits} cr planned</div>
-    </div>
-    <div class="stat">
-      <div class="num">${m.doneCount} / ${DEGREE_SLOTS.length}</div>
-      <div class="lbl">Courses Completed</div>
-      <div class="sub">${m.learningCount} in progress · ${m.toLearnCount} remaining</div>
-    </div>
-    <div class="stat">
-      <div class="num">${allCgpaText}</div>
-      <div class="lbl">Overall / Major CGPA</div>
-      <div class="sub">Major CGPA: ${majorCgpaText} (2.00 required)</div>
-    </div>
-    <div class="stat">
-      <div class="num">${m.proctoredDone} / ${DAR_SNAPSHOT.proctoredRequired}</div>
-      <div class="lbl">Proctored Courses</div>
-      <div class="sub">${DAR_SNAPSHOT.activeTermsRemaining} active terms remaining</div>
-    </div>
+  document.getElementById("studentStrip").innerHTML = `
+    <span class="meta-pill ${cgpaPass ? "ok" : "warn"}">CGPA <strong>${allCgpaText}</strong> · Major <strong>${majorCgpaText}</strong></span>
+    <span class="meta-pill">Proctored <strong>${m.proctoredDone}/${DAR_SNAPSHOT.proctoredRequired}</strong></span>
+    <span class="meta-pill">Terms left <strong>${DAR_SNAPSHOT.activeTermsRemaining}/${DAR_SNAPSHOT.maxActiveTerms}</strong></span>
   `;
 
   const catConfig = [
@@ -2212,13 +2518,12 @@ function renderPathway(){
     const tier = getSophiaTier(c.sophia);
     const hasNotes = !!(STATE.notes[slot.id] && STATE.notes[slot.id].trim());
     const isExpanded = expandedDetails.has(slot.id);
+    const showSophiaInfo = !!(c.sophia && tier.tier !== "none" && progress === "to-learn" && transfer !== "not-transferable");
 
     const sophiaLine = document.createElement("div");
     sophiaLine.className = "sophia-compact";
     sophiaLine.innerHTML = `
-      <span class="tag">SOPHIA</span>
-      <span>${c.sophia ? escapeHtml(c.sophia) : `<span style="color:var(--text-muted);">None mapped</span>`}</span>
-      <span class="sophia-tier-badge ${tier.tier}" title="${escapeHtml(tier.note)}">${escapeHtml(tier.label)}</span>
+      ${showSophiaInfo ? `<span class="tag">SOPHIA</span><span>${escapeHtml(c.sophia)}</span><span class="sophia-tier-badge ${tier.tier}" title="${escapeHtml(tier.note)}">${escapeHtml(tier.label)}</span>` : ``}
       <button type="button" class="details-toggle">${isExpanded ? "Hide notes ▴" : (hasNotes ? "Notes & Sophia (1) ▾" : "Notes & Sophia ▾")}</button>
     `;
     sophiaLine.querySelector(".details-toggle").onclick = ()=>{
@@ -2435,32 +2740,17 @@ function renderDegreeAudit(){
     (m.majorCgpa === null || m.majorCgpa >= DAR_SNAPSHOT.minCgpa);
 
   const engagementHtml = `
-    <div class="dar-engagement">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h3 style="font-size:17px;">Official Degree Audit Summary</h3>
-          <div style="font-size:12px; color:var(--text-soft); margin-top:2px;">Student: ${DAR_SNAPSHOT.studentName} (${DAR_SNAPSHOT.studentId}) · ${DAR_SNAPSHOT.program} · Program Year ${DAR_SNAPSHOT.programYear}</div>
-        </div>
-        <span class="audit-status-pill ${graduationReady ? "done" : "open"}">${graduationReady ? "Graduation Requirements Met" : "In Progress (Not Completed)"}</span>
-      </div>
-      <div class="dar-engagement-grid">
-        <div class="dar-metric"><div class="k">Major CGPA (min 2.0)</div><div class="v">${m.majorCgpa !== null ? m.majorCgpa.toFixed(2) : "YES"}</div><div class="d">Major &amp; Major Elective grades</div></div>
-        <div class="dar-metric"><div class="k">Overall CGPA (min 2.0)</div><div class="v">${m.overallCgpa !== null ? m.overallCgpa.toFixed(2) : "YES"}</div><div class="d">Across all graded courses</div></div>
-        <div class="dar-metric"><div class="k">Proctored Courses</div><div class="v">${m.proctoredDone} / ${DAR_SNAPSHOT.proctoredRequired}</div><div class="d">Required across degree</div></div>
-        <div class="dar-metric"><div class="k">Credits Earned</div><div class="v">${m.earnedCredits} / 120</div><div class="d">${m.learningCredits} cr currently in progress</div></div>
-        <div class="dar-metric"><div class="k">Active Terms</div><div class="v">${DAR_SNAPSHOT.activeTermsRemaining} left</div><div class="d">Max ${DAR_SNAPSHOT.maxActiveTerms} active terms</div></div>
-      </div>
-    </div>
     <div class="audit-toolbar">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:600;">Official DAR · Program Year ${DAR_SNAPSHOT.programYear}</span>
+        <span class="audit-status-pill ${graduationReady ? "done" : "open"}">${graduationReady ? "Graduation Ready" : "In Progress"}</span>
         <label class="filter-control">Proctor<select id="auditProctorFilter" class="picker filter-select">
           <option value="all" ${auditProctorFilter==="all"?"selected":""}>All courses</option>
           <option value="proctored" ${auditProctorFilter==="proctored"?"selected":""}>Proctored</option>
           <option value="non-proctored" ${auditProctorFilter==="non-proctored"?"selected":""}>Not proctored</option>
         </select></label>
-        <span style="font-size:12.5px; color:var(--text-soft);">Click any category or sub-requirement header to collapse or expand.</span>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; align-items:center;">
         <button type="button" class="iconbtn" id="auditExpandAllBtn">Expand all</button>
         <button type="button" class="iconbtn" id="auditCollapseAllBtn">Collapse all</button>
       </div>
@@ -3194,15 +3484,23 @@ document.getElementById("bulkMajorNotTransferableBtn").addEventListener("click",
   });
 });
 
-function toggleSuggestedTransferPanel(){
-  const body = document.getElementById("suggestedTransferBody");
+function toggleSuggestedTransferPanel(forceState){
+  const panel = document.getElementById("suggestedTransferPanel");
   const btn = document.getElementById("suggestedTransferToggleBtn");
-  const open = body.style.display !== "none";
-  body.style.display = open ? "none" : "block";
-  btn.textContent = open ? "Show" : "Hide";
+  const nextOpen = typeof forceState === "boolean" ? forceState : panel.style.display === "none";
+  panel.style.display = nextOpen ? "block" : "none";
+  btn.classList.toggle("active", nextOpen);
+  btn.textContent = nextOpen ? "Sophia Queue ▴" : "Sophia Queue ▾";
 }
-document.getElementById("suggestedTransferToggle").addEventListener("click", toggleSuggestedTransferPanel);
-document.getElementById("suggestedTransferToggleBtn").addEventListener("click", (e)=>{ e.stopPropagation(); toggleSuggestedTransferPanel(); });
+document.getElementById("suggestedTransferToggleBtn").addEventListener("click", ()=>toggleSuggestedTransferPanel());
+document.getElementById("closeSuggestedTransferBtn").addEventListener("click", ()=>toggleSuggestedTransferPanel(false));
+
+document.querySelectorAll(".header-menu-pop button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const menu = btn.closest("details.header-menu");
+    if(menu) menu.open = false;
+  });
+});
 
 document.getElementById("catalogSearchInput").addEventListener("input", (e)=>{ catalogSearch = e.target.value; renderCatalog(); });
 document.getElementById("catalogDeptFilter").addEventListener("change", (e)=>{ catalogDept = e.target.value; renderCatalog(); });
@@ -3290,85 +3588,138 @@ document.getElementById("importFileInput").addEventListener("change", (e)=>{
   e.target.value = "";
 });
 
-// Sync settings modal wiring (preserved)
+// Sync settings modal & cross-device pairing wiring
 function makeSyncLink(cfg){
   const link = new URL(location.href);
   link.hash = new URLSearchParams({ sync: cfg.id, api: cfg.endpoint }).toString();
   return link.href;
 }
+function renderSyncModalStatus(){
+  const cfg = getSyncConfig();
+  const statusEl = document.getElementById("syncStatusText");
+  const diagEl = document.getElementById("syncDiagMeta");
+  const setupEl = document.getElementById("syncSetupSections");
+  const linkWrap = document.getElementById("syncLinkWrap");
+  const disconnectBtn = document.getElementById("syncDisconnectBtn");
+  const lastSyncStr = LAST_SYNCED_AT ? new Date(LAST_SYNCED_AT).toLocaleString() : "Never";
+
+  if(cfg){
+    if(navigator.onLine === false){
+      statusEl.style.color = "var(--amber)";
+      statusEl.textContent = "Offline — edits are safely saved locally and will auto-sync when back online.";
+    } else if(CLOUD_SYNC_LAST_ERROR){
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "Cloud sync issue: " + CLOUD_SYNC_LAST_ERROR;
+    } else if(STATE_DIRTY){
+      statusEl.style.color = "var(--amber)";
+      statusEl.textContent = "Pending sync — pushing local changes to cloud...";
+    } else {
+      statusEl.style.color = "var(--teal)";
+      statusEl.textContent = "Connected & synced across devices.";
+    }
+    diagEl.textContent = `Worker: ${cfg.endpoint} · Revision: ${SYNC_REMOTE_REVISION ?? "—"} · Last synced: ${lastSyncStr}`;
+    setupEl.style.display = "none";
+    linkWrap.style.display = "grid";
+    document.getElementById("syncLinkOutput").value = makeSyncLink(cfg);
+    disconnectBtn.style.display = "inline-block";
+  } else {
+    statusEl.style.color = CLOUD_SYNC_LAST_ERROR ? "var(--danger)" : "var(--text-soft)";
+    statusEl.textContent = CLOUD_SYNC_LAST_ERROR || "Local browser auto-save active (not connected to cloud sync).";
+    diagEl.textContent = "Choose Option 1 on your first device, or Option 2 to pair with an existing sync link.";
+    setupEl.style.display = "grid";
+    linkWrap.style.display = "none";
+    disconnectBtn.style.display = "none";
+  }
+}
 function openSyncModal(){
   const cfg = getSyncConfig();
   document.getElementById("syncEndpointInput").value = cfg ? cfg.endpoint : "";
-  const statusEl = document.getElementById("syncStatusText");
-  const linkWrap = document.getElementById("syncLinkWrap");
-  const connectBtn = document.getElementById("syncConnectBtn");
-  if(cfg){
-    statusEl.style.color = CLOUD_SYNC_LAST_ERROR ? "var(--danger)" : "var(--teal)";
-    statusEl.textContent = CLOUD_SYNC_LAST_ERROR
-      ? "Cloud sync issue: " + CLOUD_SYNC_LAST_ERROR + ". This browser still has its local copy."
-      : "Connected. Changes sync automatically every few seconds.";
-    linkWrap.style.display = "block";
-    document.getElementById("syncLinkOutput").value = makeSyncLink(cfg);
-    connectBtn.disabled = true;
-    connectBtn.textContent = "Already connected";
-  } else {
-    statusEl.style.color = CLOUD_SYNC_LAST_ERROR ? "var(--danger)" : "var(--text-soft)";
-    statusEl.textContent = CLOUD_SYNC_LAST_ERROR || "Not connected — progress is saved only in this browser.";
-    linkWrap.style.display = "none";
-    connectBtn.disabled = false;
-    connectBtn.textContent = "Create sync link";
-  }
+  document.getElementById("syncPairInput").value = "";
+  document.getElementById("copySyncLinkBtn").textContent = "Copy sync link";
+  renderSyncModalStatus();
   document.getElementById("syncModalOverlay").style.display = "flex";
 }
 function closeSyncModal(){ document.getElementById("syncModalOverlay").style.display = "none"; }
+
 document.getElementById("syncSettingsBtn").addEventListener("click", openSyncModal);
+document.getElementById("syncBadge").addEventListener("click", openSyncModal);
+document.getElementById("syncBadge").style.cursor = "pointer";
 document.getElementById("syncCancelBtn").addEventListener("click", closeSyncModal);
+document.getElementById("syncCloseXBtn").addEventListener("click", closeSyncModal);
+document.getElementById("syncModalOverlay").addEventListener("click", (e)=>{
+  if(e.target.id === "syncModalOverlay") closeSyncModal();
+});
+
 document.getElementById("syncDisconnectBtn").addEventListener("click", ()=>{
   setSyncConfig(null);
-  SYNC_REMOTE_REVISION = null;
-  CLOUD_SYNC_LAST_ERROR = null;
+  clearSyncMeta();
   updateSyncModeLabel();
   setSyncBadge("ok");
-  closeSyncModal();
-  showAlert("Disconnected", "Automatic sync is off. This browser will keep saving locally.");
+  renderSyncModalStatus();
 });
+
 function randomSyncId(){
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+
 document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
   const endpointInput = document.getElementById("syncEndpointInput").value;
   const statusEl = document.getElementById("syncStatusText");
   statusEl.style.color = "var(--text-soft)";
-  statusEl.textContent = "Creating your sync link...";
+  statusEl.textContent = "Creating cloud sync...";
   try{
-    if(getSyncConfig()) throw new Error("Disconnect the current sync link before creating a new one.");
+    if(getSyncConfig()) throw new Error("Disconnect the current sync link first.");
     const cfg = { endpoint: normalizedSyncEndpoint(endpointInput), id: randomSyncId() };
     const payload = { defaults: remoteDefaults || getDefaultState(), state: cloneState(STATE) };
-    const result = await writeCloudState(cfg, payload, null);
-    SYNC_REMOTE_REVISION = result.revision;
+    const result = await writeCloudState(cfg, payload, null, false);
     setSyncConfig(cfg);
+    SYNC_REMOTE_REVISION = result.revision;
+    SYNC_BASE_STATE = cloneState(STATE);
+    LAST_SYNCED_AT = result.updatedAt || new Date().toISOString();
     CLOUD_SYNC_LAST_ERROR = null;
     STATE_DIRTY = false;
-    updateSyncModeLabel();
+    persistSyncMeta();
     setSyncBadge("ok");
-    document.getElementById("syncLinkOutput").value = makeSyncLink(cfg);
-    document.getElementById("syncLinkWrap").style.display = "block";
-    document.getElementById("syncConnectBtn").disabled = true;
-    document.getElementById("syncConnectBtn").textContent = "Already connected";
-    statusEl.style.color = "var(--teal)";
-    statusEl.textContent = "Connected. Open this link on each device once; future changes sync automatically.";
+    renderSyncModalStatus();
   }catch(e){
     CLOUD_SYNC_LAST_ERROR = e.message || String(e);
-    statusEl.style.color = "var(--danger)";
-    statusEl.textContent = "Couldn't create sync link: " + CLOUD_SYNC_LAST_ERROR;
+    renderSyncModalStatus();
   }
 });
+
+document.getElementById("syncPairBtn").addEventListener("click", async ()=>{
+  const raw = document.getElementById("syncPairInput").value;
+  const statusEl = document.getElementById("syncStatusText");
+  statusEl.style.color = "var(--text-soft)";
+  statusEl.textContent = "Connecting to existing sync...";
+  try{
+    const cfg = parseSyncLink(raw);
+    const remote = await fetchCloudState(cfg);
+    if(!remote) throw new Error("No sync data found for that link.");
+    setSyncConfig(cfg);
+    const hadLocalEdits = STATE_DIRTY;
+    SYNC_BASE_STATE = null;
+    applyCloudState(remote);
+    if(hadLocalEdits) queueSave();
+    setSyncBadge("ok");
+    renderSyncModalStatus();
+  }catch(e){
+    CLOUD_SYNC_LAST_ERROR = e.message || String(e);
+    renderSyncModalStatus();
+  }
+});
+
+document.getElementById("syncNowBtn").addEventListener("click", async ()=>{
+  await syncRemoteState(true);
+  renderSyncModalStatus();
+});
+
 document.getElementById("copySyncLinkBtn").addEventListener("click", async ()=>{
   try{
     await navigator.clipboard.writeText(document.getElementById("syncLinkOutput").value);
-    document.getElementById("copySyncLinkBtn").textContent = "Copied";
+    document.getElementById("copySyncLinkBtn").textContent = "Copied!";
   }catch(e){
     showAlert("Copy failed", "Select and copy the sync link manually.");
   }
@@ -3384,13 +3735,38 @@ document.getElementById("copySyncLinkBtn").addEventListener("click", async ()=>{
   HISTORY = [ cloneState(STATE) ];
   HISTORY_INDEX = 0;
   updateUndoRedoButtons();
-  setSyncBadge("ok");
-  if(CLOUD_SYNC_LAST_ERROR) setSyncBadge("err");
-  setInterval(syncRemoteState, SYNC_POLL_INTERVAL);
+  setSyncBadge(CLOUD_SYNC_LAST_ERROR ? "err" : "ok");
+  scheduleNextPoll();
 })();
 
 document.addEventListener("visibilitychange", ()=>{
-  if(!document.hidden) syncRemoteState();
+  if(document.hidden){
+    flushCloudSync(true);
+  } else {
+    syncRemoteState(false);
+    scheduleNextPoll();
+  }
+});
+window.addEventListener("pagehide", ()=>flushCloudSync(true));
+window.addEventListener("beforeunload", ()=>flushCloudSync(true));
+window.addEventListener("online", ()=>{
+  setSyncBadge("ok");
+  if(STATE_DIRTY) flushCloudSync(false);
+  else syncRemoteState(false);
+});
+window.addEventListener("offline", ()=>setSyncBadge("ok"));
+window.addEventListener("storage", (e)=>{
+  if(e.key !== STORAGE_KEY || !e.newValue) return;
+  try{
+    const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+    if(["INPUT","TEXTAREA","SELECT"].includes(activeTag)) return;
+    const parsed = JSON.parse(e.newValue);
+    STATE = mergeStateWithDefaults(parsed.state || parsed);
+    ensureStateShape();
+    applyTheme();
+    renderAll();
+    setSyncBadge("ok");
+  }catch(err){}
 });
 </script>
 </body>

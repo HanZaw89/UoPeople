@@ -1,6 +1,13 @@
 const MAX_PAYLOAD_BYTES = 262144;
 const SYNC_ID_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
+function parseAllowedOrigins(env){
+  return String(env.ALLOWED_ORIGIN || "")
+    .split(",")
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 function corsHeaders(origin){
   return {
     "Access-Control-Allow-Origin": origin,
@@ -36,10 +43,19 @@ async function getState(db, id){
   };
 }
 
+async function getStateMeta(db, id){
+  const row = await db.prepare(
+    "SELECT revision, updated_at FROM pathway_states WHERE id = ?"
+  ).bind(id).first();
+  if(!row) return null;
+  return { revision: row.revision, updatedAt: row.updated_at };
+}
+
 export default {
   async fetch(request, env){
     const origin = request.headers.get("Origin");
-    if(!origin || origin !== env.ALLOWED_ORIGIN){
+    const allowedOrigins = parseAllowedOrigins(env);
+    if(!origin || !allowedOrigins.includes(origin)){
       return jsonResponse({ error: "Origin not allowed." }, 403, { "Vary": "Origin" });
     }
     const headers = corsHeaders(origin);
@@ -59,6 +75,15 @@ export default {
 
     try{
       if(request.method === "GET"){
+        const sinceRaw = url.searchParams.get("since");
+        const sinceRev = sinceRaw !== null ? Number(sinceRaw) : NaN;
+        if(Number.isInteger(sinceRev) && sinceRev > 0){
+          const meta = await getStateMeta(env.DB, id);
+          if(!meta) return jsonResponse({ error: "Sync data not found." }, 404, headers);
+          if(meta.revision === sinceRev){
+            return jsonResponse({ unchanged: true, revision: meta.revision, updatedAt: meta.updatedAt }, 200, headers);
+          }
+        }
         const current = await getState(env.DB, id);
         return current ? jsonResponse(current, 200, headers) : jsonResponse({ error: "Sync data not found." }, 404, headers);
       }

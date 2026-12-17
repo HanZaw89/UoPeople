@@ -30,11 +30,11 @@ Cloudflare account access is needed only to deploy/manage the storage service. D
 
    The deploy output includes the service URL, usually `https://uopeople-pathway-sync.<your-subdomain>.workers.dev`.
 
-The Worker allows requests only from this repository's GitHub Pages origin (`https://hanzaw89.github.io`). If you publish the dashboard under a custom domain or a different GitHub account, change `ALLOWED_ORIGIN` in `sync-worker/wrangler.toml` to the site's origin (scheme and hostname only, no path), then deploy again.
+The Worker allows requests only from the configured origin(s) in `ALLOWED_ORIGIN` (`https://hanzaw89.github.io` by default). You can supply a comma-separated list in `sync-worker/wrangler.toml` (scheme and hostname only, no path) if you publish under a custom domain or additional origin, then deploy again.
 
 ### Pairing devices
 
-1. In the dashboard, select **Sync setup**, paste the Worker URL, and select **Create sync link**.
-2. Copy the generated link and open it once on each other browser/device. Each device then downloads the latest progress and syncs changes automatically.
+1. In the dashboard, select **Sync**, paste the Worker URL under **Option 1**, and select **Create sync link**.
+2. Copy the generated link and either open it once on each other browser/device, or paste it under **Option 2 · Join existing sync** inside the **Sync** modal.
 
-The dashboard checks for changes every few seconds and saves edits to the cloud after a short pause. It also keeps a local copy and retains Export/Import as a backup. Disconnecting stops cloud sync on that browser; it does not delete the cloud copy. On upgrade, an existing saved Gist is imported once before its GitHub token is removed from the browser; the old Gist itself is left untouched.
+Edits save immediately to `localStorage` on every change, debounce cloud sync with `keepalive` flushing on tab hide/close, sync across open tabs in the same browser, and use field-level 3-way merging so concurrent offline edits on different devices combine instead of overwriting each other. Disconnecting stops cloud sync on that browser without deleting the cloud copy.
